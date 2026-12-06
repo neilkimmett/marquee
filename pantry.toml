@@ -9,8 +9,9 @@ health = "http://127.0.0.1:8796/healthz"
 [launchd]
 command = ["bun", "src/index.ts"]
 cwd = "hub"
-# Paired devices, request defaults and the Tailscale key survive deploys.
-links = ["shared/data:hub/data"]
+# Paired devices and request defaults survive deploys. .env holds the Tailscale OAuth client
+# (TS_OAUTH_CLIENT_ID, TS_OAUTH_CLIENT_SECRET), which Bun loads from the working directory.
+links = ["shared/data:hub/data", "shared/.env:hub/.env"]
 
 [launchd.env]
 # The admin page is loopback only; Tailscale below is the one way in to it.

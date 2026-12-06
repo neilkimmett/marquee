@@ -13,6 +13,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "
 import { createHash } from "node:crypto";
 import { homedir, hostname } from "node:os";
 import { join } from "node:path";
+import * as tailnet from "./tailnet.ts";
 
 const ADMIN_HOST = process.env.HUB_ADMIN_HOST ?? "127.0.0.1";
 const ADMIN_PORT = Number(process.env.HUB_ADMIN_PORT ?? 8796);
@@ -35,17 +36,20 @@ type Device = {
   status: "pending" | "approved" | "denied";
   created: string;
   lastSeen?: string;
+  /** The Tailscale node name a phone joins as, so removing the device can remove the node. */
+  tailnetHost?: string;
+  lastMinted?: string;
 };
 
 type State = {
   defaults: Partial<Record<Kind, { profile?: number; folder?: string }>>;
-  tailscaleKey?: string;
   devices: Device[];
 };
 
 function load(): State {
   if (!existsSync(STATE_FILE)) return { defaults: {}, devices: [] };
-  return { defaults: {}, devices: [], ...JSON.parse(readFileSync(STATE_FILE, "utf8")) };
+  const { tailscaleKey: _pasted, ...saved } = JSON.parse(readFileSync(STATE_FILE, "utf8"));
+  return { defaults: {}, devices: [], ...saved };
 }
 
 let state = load();
@@ -151,7 +155,23 @@ function plex(): PlexServer | null {
 
 // ── What a device gets ───────────────────────────────────────────────────────────────────────────
 
-async function deviceConfig() {
+/** A fresh key for a phone that hasn't joined yet, at most one every ten minutes. */
+async function tailscaleKey(device: Device, wanted: boolean): Promise<string | null> {
+  if (!wanted || !tailnet.isConfigured || !device.tailnetHost) return null;
+  if (device.lastMinted && Date.now() - Date.parse(device.lastMinted) < 10 * 60_000) return null;
+
+  try {
+    const key = await tailnet.mintKey(`${device.kind} ${device.name}`);
+    device.lastMinted = new Date().toISOString();
+    save();
+    return key;
+  } catch (error) {
+    console.error(`Couldn't mint a Tailscale key: ${error instanceof Error ? error.message : error}`);
+    return null;
+  }
+}
+
+async function deviceConfig(device: Device, wantsTailnet: boolean) {
   const lan = lanAddress();
   const tailnet = tailnetAddress();
 
@@ -179,7 +199,7 @@ async function deviceConfig() {
     radarr: await server("radarr"),
     sonarr: await server("sonarr"),
     plex: plexServer ? { token: plexServer.token, server: plexServer.server } : null,
-    tailscale: state.tailscaleKey ? { authKey: state.tailscaleKey } : null,
+    tailscale: await tailscaleKey(device, wantsTailnet).then((authKey) => (authKey ? { authKey } : null)),
   };
 }
 
@@ -235,6 +255,7 @@ async function devices(request: Request): Promise<Response> {
       tokenHash,
       status: "pending",
       created: new Date().toISOString(),
+      tailnetHost: tailnet.tailnetHost(body.tailnetHost) ?? undefined,
     });
     save();
 
@@ -252,7 +273,11 @@ async function devices(request: Request): Promise<Response> {
     device.lastSeen = new Date().toISOString();
     save();
 
-    return json(await deviceConfig());
+    // phones that haven't joined Tailscale yet ask for a key, naming the node they'll be
+    const host = tailnet.tailnetHost(url.searchParams.get("host"));
+    if (host && !device.tailnetHost) device.tailnetHost = host;
+
+    return json(await deviceConfig(device, url.searchParams.get("tailscale") === "join"));
   }
 
   return json({ error: "Not found" }, 404);
@@ -350,12 +375,10 @@ async function page(): Promise<string> {
       ? `<p class="good">Found ${escape(plexServer.name ?? "Plex Media Server")}, signed in. Devices link to it automatically.</p>`
       : `<p class="bad">Plex Media Server isn't signed in on this Mac, so devices will need to link Plex themselves.</p>`}</section>
 
-    <section><h2>Away from home · Tailscale</h2>
-      <p class="muted">For iPhones and iPads. Paste a reusable auth key from
-        <a href="https://login.tailscale.com/admin/settings/keys" style="color: var(--gold)">login.tailscale.com/admin/settings/keys</a>
-        and Marquee joins your tailnet by itself, no Tailscale app needed. ${state.tailscaleKey ? `<span class="good">A key is saved.</span>` : ""}</p>
-      <label>Auth key <input name="tailscaleKey" type="password" autocomplete="off" placeholder="${state.tailscaleKey ? "Saved; paste a new one to replace it" : "tskey-auth-…"}"></label>
-      ${state.tailscaleKey ? `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="clearTailscaleKey" style="width:auto;display:inline"> Forget the saved key</label>` : ""}
+    <section><h2>Away from home · Tailscale</h2>${tailnet.isConfigured
+      ? `<p class="good">Phones get their own single-use key when they're set up, and join your tailnet as ${escape(tailnet.TAG)} without the Tailscale app.</p>`
+      : `<p class="muted">Optional, for iPhones and iPads. Like Lunchbox: create ${escape(tailnet.TAG)}, an OAuth client that owns it with the
+          <code>auth_keys</code> and <code>devices:core</code> scopes, and put TS_OAUTH_CLIENT_ID and TS_OAUTH_CLIENT_SECRET in the hub's .env.</p>`}
     </section>
 
     <div class="save"><button class="primary">Save</button></div>
@@ -398,7 +421,13 @@ async function admin(request: Request): Promise<Response> {
     const device = state.devices.find((d) => ref(d) === action[1]);
 
     if (device) {
-      if (action[2] === "remove") state.devices = state.devices.filter((d) => d !== device);
+      if (action[2] === "remove") {
+        state.devices = state.devices.filter((d) => d !== device);
+
+        if (device.tailnetHost && tailnet.isConfigured) {
+          tailnet.removeNode(device.tailnetHost).catch((error) => console.error(`Couldn't remove ${device.tailnetHost} from Tailscale: ${error}`));
+        }
+      }
       else device.status = action[2] === "approve" ? "approved" : "denied";
       save();
       console.log(`${action[2]} ${device.name} (${device.kind})`);
@@ -417,10 +446,6 @@ async function admin(request: Request): Promise<Response> {
         state.defaults[kind] = { profile: Number.isFinite(profile) ? profile : undefined, folder: folder ? String(folder) : undefined };
       }
     }
-
-    const key = String(form.get("tailscaleKey") ?? "").trim();
-    if (key) state.tailscaleKey = key;
-    if (form.get("clearTailscaleKey")) delete state.tailscaleKey;
 
     save();
     return redirect();

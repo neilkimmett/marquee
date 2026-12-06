@@ -154,8 +154,15 @@ final class Tailnet {
         }
     #endif
 
-    /// How the device shows in the Tailscale admin console. Tailscale adds a number to repeats.
-    private static var hostName: String {
-        "marquee-" + Device.kind.lowercased()
+    /// How the device shows in the Tailscale admin console: unique and kept for good, so Marquee
+    /// Hub can remove exactly this node when the device is removed there.
+    static var hostName: String {
+        if let name = dependencies.store.string(forKey: "tailnetHostName") { return name }
+
+        let alphabet = Array("abcdefghijklmnopqrstuvwxyz0123456789")
+        let name = "marquee-" + String((0..<10).map { _ in alphabet.randomElement()! })
+        dependencies.store.set(name, forKey: "tailnetHostName")
+
+        return name
     }
 }

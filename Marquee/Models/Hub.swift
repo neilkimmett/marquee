@@ -251,12 +251,19 @@ final class Hub {
         var request = URLRequest(url: hub.appending(path: "pair"), timeoutInterval: 8)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try JSONEncoder().encode([
+        var body = [
             "id": deviceId,
             "name": Self.deviceName,
             "kind": Device.kind,
             "token": token,
-        ])
+        ]
+
+        // so the hub can mint this device a Tailscale key, and remove its node if it's removed
+        if Tailnet.isAvailable {
+            body["tailnetHost"] = Tailnet.hostName
+        }
+
+        request.httpBody = try JSONEncoder().encode(body)
 
         let (data, _) = try await URLSession.shared.data(for: request)
 
@@ -278,7 +285,17 @@ final class Hub {
     }
 
     private func configRequest(_ hub: URL) -> URLRequest {
-        var request = URLRequest(url: hub.appending(path: "config"), timeoutInterval: 8)
+        var url = hub.appending(path: "config")
+
+        // the hub mints a single-use key for phones that haven't joined yet
+        if Tailnet.isAvailable, !Tailnet.shared.hasJoined {
+            url.append(queryItems: [
+                URLQueryItem(name: "tailscale", value: "join"),
+                URLQueryItem(name: "host", value: Tailnet.hostName),
+            ])
+        }
+
+        var request = URLRequest(url: url, timeoutInterval: 8)
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         return request
     }
