@@ -1,0 +1,243 @@
+import SwiftUI
+
+/// The page for one movie or show: what it is, where it stands, and one thing to press.
+struct TitleScreen: View {
+    @Environment(Library.self) private var library
+
+    let route: Route
+
+    @State private var resolved: Title?
+    @State private var notFound = false
+
+    var body: some View {
+        Group {
+            if let resolved {
+                TitleDetail(title: library.current(resolved))
+            } else if notFound {
+                ContentUnavailableView(
+                    "Couldn't open that one",
+                    systemImage: "questionmark.circle",
+                    description: Text("Try searching for it by name instead.")
+                )
+            } else {
+                ProgressView()
+            }
+        }
+        .task {
+            await resolve()
+        }
+    }
+
+    func resolve() async {
+        guard resolved == nil else { return }
+
+        switch route {
+        case .title(let title):
+            resolved = title
+        case .suggestion(let suggestion):
+            resolved = try? await library.resolve(suggestion)
+            notFound = resolved == nil
+        }
+    }
+}
+
+struct TitleDetail: View {
+    @Environment(Library.self) private var library
+    @Environment(\.openURL) private var openURL
+
+    let title: Title
+
+    @State private var isWorking = false
+    @State private var asked = false
+    @State private var problem: (message: String, detail: String?)?
+
+    @State private var plexLink: URL?
+    @State private var plexProblem: (any Error)?
+
+    var status: TitleStatus {
+        library.status(of: title)
+    }
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 90) {
+            VStack(alignment: .leading, spacing: 30) {
+                Text(title.name)
+                    .font(.system(size: 76, weight: .bold))
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.6)
+
+                Text(title.facts.joined(separator: " · "))
+                    .font(.headline)
+                    .foregroundStyle(.secondary)
+
+                if status != .available {
+                    standing
+                }
+
+                actions
+                    .focusSection()
+
+                if let overview = title.overview {
+                    Text(overview)
+                        .font(.body)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(5)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            PosterImage(url: title.poster, name: title.name)
+                .frame(width: 400, height: 600)
+                .shadow(color: .black.opacity(0.5), radius: 30, y: 16)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background {
+            Backdrop(url: title.backdrop)
+        }
+        .task(id: status.isWatchable) {
+            await findInPlex()
+        }
+    }
+
+    var standing: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Label(status.headline, systemImage: status.symbol)
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(status.tint)
+
+            if case .downloading(let progress, _) = status {
+                ProgressView(value: progress)
+                    .tint(.marquee)
+                    .frame(width: 560)
+            }
+
+            Text(status.detail)
+                .font(.callout)
+
+            TechnicalDetail(status.problem)
+        }
+    }
+
+    @ViewBuilder
+    var actions: some View {
+        HStack(spacing: 30) {
+            switch status {
+            case .available:
+                if title.isMovie {
+                    askButton("Get it", symbol: "plus", scope: .everything)
+                } else {
+                    askButton("Get every season", symbol: "plus", scope: .everything)
+                    askButton("Just the latest season", symbol: "sparkles.tv", scope: .latestSeason)
+                }
+            case .ready, .partlyReady:
+                Button {
+                    openPlex()
+                } label: {
+                    working(Label("Watch in Plex", systemImage: "play.fill"))
+                }
+                .disabled(isWorking)
+            case .looking:
+                Button {
+                    act { try await library.lookAgain(for: title) }
+                } label: {
+                    working(Label("Look again now", systemImage: "arrow.clockwise"))
+                }
+                .disabled(isWorking)
+            case .queued, .downloading, .finishing, .stuck, .comingSoon:
+                EmptyView()
+            }
+        }
+
+        if let problem {
+            VStack(alignment: .leading, spacing: 6) {
+                Label(problem.message, systemImage: "exclamationmark.triangle.fill")
+                    .font(.callout)
+                    .foregroundStyle(.orange)
+
+                TechnicalDetail(problem.detail)
+            }
+        } else if asked {
+            Label("Asked for it. Marquee will take it from here.", systemImage: "checkmark.circle.fill")
+                .font(.callout)
+                .foregroundStyle(.green)
+        } else if status.isWatchable, let plexProblem {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Plex will open on its home screen: \(plexProblem.localizedDescription)")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
+                TechnicalDetail((plexProblem as? Plex.Failure)?.detail)
+            }
+        }
+    }
+
+    func askButton(_ label: LocalizedStringKey, symbol: String, scope: SeriesScope) -> some View {
+        Button {
+            act { try await library.request(title, scope: scope) }
+        } label: {
+            working(Label(label, systemImage: symbol))
+        }
+        .disabled(isWorking)
+    }
+
+    @ViewBuilder
+    func working(_ label: some View) -> some View {
+        if isWorking {
+            ProgressView()
+        } else {
+            label
+        }
+    }
+
+    func act(_ action: @escaping () async throws -> Void) {
+        guard !isWorking else { return }
+
+        isWorking = true
+        problem = nil
+
+        Task {
+            do {
+                try await action()
+                asked = true
+            } catch {
+                problem = (error.localizedDescription, technicalDetail(error))
+            }
+
+            isWorking = false
+        }
+    }
+
+    /// Looks the title up in Plex ahead of time, so the button opens it straight away.
+    func findInPlex() async {
+        guard status.isWatchable, Plex.shared.server != nil, plexLink == nil else { return }
+
+        do {
+            plexLink = try await Plex.shared.link(to: title)
+            plexProblem = nil
+        } catch is CancellationError {
+            return
+        } catch {
+            plexProblem = error
+        }
+    }
+
+    func openPlex() {
+        isWorking = true
+
+        Task {
+            await findInPlex()
+
+            let target = plexLink ?? URL(string: "plex://")
+
+            isWorking = false
+
+            guard let target else { return }
+
+            openURL(target) { accepted in
+                if !accepted {
+                    problem = (String(localized: "Plex didn't open. Is it installed on this Apple TV?"), target.absoluteString)
+                }
+            }
+        }
+    }
+}

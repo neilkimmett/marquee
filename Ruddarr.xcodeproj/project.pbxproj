@@ -13,6 +13,8 @@
 		BBB574AE2F4CEB2E009B1DD0 /* Sentry in Frameworks */ = {isa = PBXBuildFile; productRef = BBB574AD2F4CEB2E009B1DD0 /* Sentry */; };
 		BBCEA1100000000000000F5A /* CHANGELOG.md in Resources */ = {isa = PBXBuildFile; fileRef = BB25B5EE2FEEF1C300A31109 /* CHANGELOG.md */; };
 		BBDA77612BDACD3C00568E64 /* NukeUI in Frameworks */ = {isa = PBXBuildFile; productRef = BBDA77602BDACD3C00568E64 /* NukeUI */; };
+		7A4D4152515545450000000C /* NukeUI in Frameworks */ = {isa = PBXBuildFile; productRef = 7A4D4152515545450000000F /* NukeUI */; };
+		7A4D4152515545450000000D /* Sentry in Frameworks */ = {isa = PBXBuildFile; productRef = 7A4D41525155454500000010 /* Sentry */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -59,6 +61,7 @@
 		BBF8E11F2D8B9DA80018C5D7 /* crowdin.yml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; path = crowdin.yml; sourceTree = "<group>"; };
 		BBF8E1202D8B9DB70018C5D7 /* LICENSE */ = {isa = PBXFileReference; lastKnownFileType = text; path = LICENSE; sourceTree = "<group>"; };
 		BBF8E1212D8B9DCD0018C5D7 /* .swiftlint.yml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; path = .swiftlint.yml; sourceTree = "<group>"; };
+		7A4D41525155454500000001 /* Marquee.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Marquee.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -107,15 +110,134 @@
 			);
 			target = BB40712C2C1CDD32006A3FA5 /* NotificationService */;
 		};
+		7A4D41525155454500000003 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				"Dependencies/API/API+Error.swift",
+				"Dependencies/API/API+Live.swift",
+				"Dependencies/API/API+Mock.swift",
+				Dependencies/API/API.swift,
+				Dependencies/Store.swift,
+				Models/Calendar.swift,
+				Models/CustomFilter.swift,
+				Models/History.swift,
+				Models/Instances/Instance.swift,
+				Models/Instances/InstanceCommand.swift,
+				Models/Instances/InstanceNotification.swift,
+				Models/Instances/RadarrInstance.swift,
+				Models/Instances/SonarrInstance.swift,
+				Models/Media.swift,
+				Models/MediaFile.swift,
+				Models/MediaHistory.swift,
+				Models/MediaQuality.swift,
+				"Models/Movies/Movie+CustomFilter.swift",
+				Models/Movies/Movie.swift,
+				Models/Movies/MovieDefaults.swift,
+				Models/Movies/MovieLookup.swift,
+				Models/Movies/MovieMetadata.swift,
+				Models/Movies/MovieReleaseSort.swift,
+				Models/Movies/MovieReleases.swift,
+				Models/Movies/MovieSort.swift,
+				Models/Movies/Movies.swift,
+				Models/Queue/ImportableFile.swift,
+				Models/Queue/Queue.swift,
+				Models/Queue/QueueItem.swift,
+				Models/Series/Episode.swift,
+				Models/Series/Season.swift,
+				"Models/Series/Series+CustomFilter.swift",
+				Models/Series/Series.swift,
+				Models/Series/SeriesDefaults.swift,
+				Models/Series/SeriesEpisodes.swift,
+				Models/Series/SeriesFiles.swift,
+				Models/Series/SeriesLookup.swift,
+				Models/Series/SeriesModel.swift,
+				Models/Series/SeriesRelease.swift,
+				Models/Series/SeriesReleaseFlags.swift,
+				Models/Series/SeriesReleaseSort.swift,
+				Models/Series/SeriesReleases.swift,
+				Models/Series/SeriesSort.swift,
+				"Preview Content/Preview Assets.xcassets/Contents.json",
+				"Preview Content/calendar-episodes.json",
+				"Preview Content/calendar-movies.json",
+				"Preview Content/custom-filters.json",
+				"Preview Content/disk-space.json",
+				"Preview Content/movie-extra-files.json",
+				"Preview Content/movie-files.json",
+				"Preview Content/movie-history.json",
+				"Preview Content/movie-lookup.json",
+				"Preview Content/movie-queue.json",
+				"Preview Content/movie-releases.json",
+				"Preview Content/movies.json",
+				"Preview Content/notifications.json",
+				"Preview Content/popular-movies.json",
+				"Preview Content/popular-series.json",
+				"Preview Content/quality-profiles.json",
+				"Preview Content/radarr-history.json",
+				"Preview Content/radarr-manual-import.json",
+				"Preview Content/root-folders.json",
+				"Preview Content/series-episode-history.json",
+				"Preview Content/series-episodes.json",
+				"Preview Content/series-lookup.json",
+				"Preview Content/series-queue.json",
+				"Preview Content/series-releases.json",
+				"Preview Content/series.json",
+				"Preview Content/sonarr-history.json",
+				"Preview Content/sonarr-manual-import.json",
+				"Preview Content/system-status.json",
+				"Preview Content/tags.json",
+				Services/AppSettings.swift,
+				Services/Discovery.swift,
+				Services/Images.swift,
+				Services/InstanceResolver.swift,
+				Services/InstancesStore.swift,
+				Services/Lifecycle.swift,
+				Services/Migrations.swift,
+				Services/NetworkInterfaces.swift,
+				Services/NetworkMonitor.swift,
+				Services/NetworkSnapshot.swift,
+				Services/ResolverRouting.swift,
+				Services/RouteTable.swift,
+				Utilities/Changelog.swift,
+				Utilities/Decoders.swift,
+				Utilities/Environment.swift,
+				Utilities/Error.swift,
+				Utilities/Events.swift,
+				Utilities/Extensions.swift,
+				Utilities/FoldedText.swift,
+				Utilities/Formatters.swift,
+				Utilities/Helpers.swift,
+				Utilities/InstanceSeeder.swift,
+				Utilities/Languages.swift,
+				Utilities/Links.swift,
+				Utilities/NetworkReport.swift,
+				Utilities/Networking.swift,
+				Utilities/Placeholder.swift,
+				Utilities/Platform.swift,
+				Utilities/Privacy.swift,
+				Utilities/RawRepresentable.swift,
+				Utilities/RequestDiagnostics.swift,
+				Utilities/Reviews.swift,
+				Utilities/SearchRequest.swift,
+			);
+			target = 7A4D41525155454500000008 /* Marquee */;
+		};
+		7A4D41525155454500000004 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 7A4D41525155454500000008 /* Marquee */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		BBAD4BC02FF4A8F90066994A /* ci_scripts */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = ci_scripts; sourceTree = "<group>"; };
-		BBAD4CBC2FF4A8FC0066994A /* Ruddarr */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (BBAD4DA52FF4A8FC0066994A /* PBXFileSystemSynchronizedBuildFileExceptionSet */, BBAD4DA62FF4A8FC0066994A /* PBXFileSystemSynchronizedBuildFileExceptionSet */, BBAD4DA72FF4A8FC0066994A /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Ruddarr; sourceTree = "<group>"; };
+		BBAD4CBC2FF4A8FC0066994A /* Ruddarr */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (BBAD4DA52FF4A8FC0066994A /* PBXFileSystemSynchronizedBuildFileExceptionSet */, BBAD4DA62FF4A8FC0066994A /* PBXFileSystemSynchronizedBuildFileExceptionSet */, BBAD4DA72FF4A8FC0066994A /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 7A4D41525155454500000003 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Ruddarr; sourceTree = "<group>"; };
 		BBAD4DAB2FF4A8FE0066994A /* NotificationService */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (BBAD4DBE2FF4A9000066994A /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = NotificationService; sourceTree = "<group>"; };
 		BBAD4DB52FF4A9000066994A /* Tests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Tests; sourceTree = "<group>"; };
 		BBAD4DC02FF4A9020066994A /* TestFlight */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = TestFlight; sourceTree = "<group>"; };
 		BBAD4DCC2FF4A92F0066994A /* .github */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = .github; sourceTree = "<group>"; };
+		7A4D41525155454500000002 /* Marquee */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (7A4D41525155454500000004 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Marquee; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -144,6 +266,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		7A4D41525155454500000006 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7A4D4152515545450000000C /* NukeUI in Frameworks */,
+				7A4D4152515545450000000D /* Sentry in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -156,6 +287,7 @@
 				BBAD4BC02FF4A8F90066994A /* ci_scripts */,
 				BBAD4CBC2FF4A8FC0066994A /* Ruddarr */,
 				BBAD4DAB2FF4A8FE0066994A /* NotificationService */,
+				7A4D41525155454500000002 /* Marquee */,
 				BBAD4DB52FF4A9000066994A /* Tests */,
 				BBAD4DC02FF4A9020066994A /* TestFlight */,
 				BBE828542B4F2C7000C1E1D9 /* Products */,
@@ -172,6 +304,7 @@
 				BBE828532B4F2C7000C1E1D9 /* Ruddarr.app */,
 				BB40712D2C1CDD32006A3FA5 /* NotificationService.appex */,
 				BB000000000000000000AAA2 /* Tests.xctest */,
+				7A4D41525155454500000001 /* Marquee.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -246,6 +379,30 @@
 			productReference = BBE828532B4F2C7000C1E1D9 /* Ruddarr.app */;
 			productType = "com.apple.product-type.application";
 		};
+		7A4D41525155454500000008 /* Marquee */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7A4D41525155454500000009 /* Build configuration list for PBXNativeTarget "Marquee" */;
+			buildPhases = (
+				7A4D41525155454500000005 /* Sources */,
+				7A4D41525155454500000006 /* Frameworks */,
+				7A4D41525155454500000007 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				7A4D41525155454500000002 /* Marquee */,
+			);
+			name = Marquee;
+			packageProductDependencies = (
+				7A4D4152515545450000000F /* NukeUI */,
+				7A4D41525155454500000010 /* Sentry */,
+			);
+			productName = Marquee;
+			productReference = 7A4D41525155454500000001 /* Marquee.app */;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -264,6 +421,9 @@
 					};
 					BBE828522B4F2C7000C1E1D9 = {
 						CreatedOnToolsVersion = 15.2;
+					};
+					7A4D41525155454500000008 = {
+						CreatedOnToolsVersion = 27.2;
 					};
 				};
 			};
@@ -289,6 +449,7 @@
 				BBE828522B4F2C7000C1E1D9 /* Ruddarr */,
 				BB40712C2C1CDD32006A3FA5 /* NotificationService */,
 				BB000000000000000000AAA8 /* Tests */,
+				7A4D41525155454500000008 /* Marquee */,
 			);
 		};
 /* End PBXProject section */
@@ -316,6 +477,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		7A4D41525155454500000007 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -334,6 +502,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		BBE8284F2B4F2C7000C1E1D9 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7A4D41525155454500000005 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -584,6 +759,7 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				TVOS_DEPLOYMENT_TARGET = 26.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -646,6 +822,7 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				TVOS_DEPLOYMENT_TARGET = 26.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -792,6 +969,97 @@
 			};
 			name = Release;
 		};
+		7A4D4152515545450000000A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image";
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = ZRBRMNV4P2;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Marquee/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Marquee;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.entertainment";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Marquee uses the local network to reach Radarr and Sonarr.";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.neilkimmett.marquee;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = appletvos;
+				SUPPORTED_PLATFORMS = "appletvos appletvsimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_UPCOMING_FEATURE_CONCISE_MAGIC_FILE = YES;
+				SWIFT_UPCOMING_FEATURE_DEPRECATE_APPLICATION_MAIN = YES;
+				SWIFT_UPCOMING_FEATURE_DISABLE_OUTWARD_ACTOR_ISOLATION = YES;
+				SWIFT_UPCOMING_FEATURE_EXISTENTIAL_ANY = YES;
+				SWIFT_UPCOMING_FEATURE_FORWARD_TRAILING_CLOSURES = YES;
+				SWIFT_UPCOMING_FEATURE_GLOBAL_CONCURRENCY = YES;
+				SWIFT_UPCOMING_FEATURE_IMPLICIT_OPEN_EXISTENTIALS = YES;
+				SWIFT_UPCOMING_FEATURE_IMPORT_OBJC_FORWARD_DECLS = YES;
+				SWIFT_UPCOMING_FEATURE_INFER_SENDABLE_FROM_CAPTURES = YES;
+				SWIFT_UPCOMING_FEATURE_INTERNAL_IMPORTS_BY_DEFAULT = YES;
+				SWIFT_UPCOMING_FEATURE_ISOLATED_DEFAULT_VALUES = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_UPCOMING_FEATURE_REGION_BASED_ISOLATION = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 3;
+				TVOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Debug;
+		};
+		7A4D4152515545450000000B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image";
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = ZRBRMNV4P2;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Marquee/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Marquee;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.entertainment";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Marquee uses the local network to reach Radarr and Sonarr.";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.neilkimmett.marquee;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = appletvos;
+				SUPPORTED_PLATFORMS = "appletvos appletvsimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_UPCOMING_FEATURE_CONCISE_MAGIC_FILE = YES;
+				SWIFT_UPCOMING_FEATURE_DEPRECATE_APPLICATION_MAIN = YES;
+				SWIFT_UPCOMING_FEATURE_DISABLE_OUTWARD_ACTOR_ISOLATION = YES;
+				SWIFT_UPCOMING_FEATURE_EXISTENTIAL_ANY = YES;
+				SWIFT_UPCOMING_FEATURE_FORWARD_TRAILING_CLOSURES = YES;
+				SWIFT_UPCOMING_FEATURE_GLOBAL_CONCURRENCY = YES;
+				SWIFT_UPCOMING_FEATURE_IMPLICIT_OPEN_EXISTENTIALS = YES;
+				SWIFT_UPCOMING_FEATURE_IMPORT_OBJC_FORWARD_DECLS = YES;
+				SWIFT_UPCOMING_FEATURE_INFER_SENDABLE_FROM_CAPTURES = YES;
+				SWIFT_UPCOMING_FEATURE_INTERNAL_IMPORTS_BY_DEFAULT = YES;
+				SWIFT_UPCOMING_FEATURE_ISOLATED_DEFAULT_VALUES = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_UPCOMING_FEATURE_REGION_BASED_ISOLATION = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 3;
+				TVOS_DEPLOYMENT_TARGET = 26.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -827,6 +1095,15 @@
 			buildConfigurations = (
 				BBE828632B4F2C7100C1E1D9 /* Debug */,
 				BBE828642B4F2C7100C1E1D9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7A4D41525155454500000009 /* Build configuration list for PBXNativeTarget "Marquee" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7A4D4152515545450000000A /* Debug */,
+				7A4D4152515545450000000B /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -895,6 +1172,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = BBA54BE12B563E2000CA0F3E /* XCRemoteSwiftPackageReference "Nuke" */;
 			productName = NukeUI;
+		};
+		7A4D4152515545450000000F /* NukeUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BBA54BE12B563E2000CA0F3E /* XCRemoteSwiftPackageReference "Nuke" */;
+			productName = NukeUI;
+		};
+		7A4D41525155454500000010 /* Sentry */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BB715EBD2CCAA2AD003B12A0 /* XCRemoteSwiftPackageReference "sentry-cocoa" */;
+			productName = Sentry;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
