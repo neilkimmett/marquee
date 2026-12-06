@@ -95,10 +95,12 @@ struct PosterCard: View {
         self.status = status
     }
 
-    init(_ suggestion: Suggestion) {
+    /// `downloaded` shows a green check: it's already here.
+    init(_ suggestion: Suggestion, downloaded: Bool = false) {
         self.route = .suggestion(suggestion)
         self.name = suggestion.name
         self.poster = suggestion.poster
+        self.status = downloaded ? .ready(next: nil) : nil
     }
 
     var body: some View {

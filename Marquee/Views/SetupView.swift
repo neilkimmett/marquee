@@ -26,11 +26,6 @@ struct SetupView: View {
 
                 HubSection(startsAutomatically: isWelcome)
 
-                // before the servers, so they can use their Tailscale addresses
-                if Tailnet.isAvailable {
-                    TailscaleSection()
-                }
-
                 // the hub keeps these right, so they stay out of the way unless asked for
                 if hub.pairedHub == nil || showsDetails {
                     ServerSection(type: .radarr)

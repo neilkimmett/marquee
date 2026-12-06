@@ -126,13 +126,13 @@ struct HomeView: View {
     var suggestions: some View {
         if library.hasMovies, !discovery.movies.isEmpty {
             Shelf(heading: String(localized: "Popular movies")) {
-                ForEach(discovery.movies.map(Suggestion.init)) { PosterCard($0) }
+                ForEach(discovery.movies.map(Suggestion.init)) { PosterCard($0, downloaded: library.isDownloaded($0)) }
             }
         }
 
         if library.hasSeries, !discovery.series.isEmpty {
             Shelf(heading: String(localized: "Popular TV shows")) {
-                ForEach(discovery.series.map(Suggestion.init)) { PosterCard($0) }
+                ForEach(discovery.series.map(Suggestion.init)) { PosterCard($0, downloaded: library.isDownloaded($0)) }
             }
         }
     }

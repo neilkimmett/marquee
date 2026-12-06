@@ -122,6 +122,16 @@ final class Library {
 // MARK: Status
 
 extension Library {
+    /// Whether a popular title is already in the library with something to watch.
+    func isDownloaded(_ suggestion: Suggestion) -> Bool {
+        switch suggestion.kind {
+        case .movie:
+            radarr.movies.byTmdbId(suggestion.id)?.isDownloaded ?? false
+        case .series:
+            sonarr.series.items.contains { $0.tmdbId == suggestion.id && $0.episodeFileCount > 0 }
+        }
+    }
+
     func status(of title: Title) -> TitleStatus {
         switch current(title) {
         case .movie(let movie): status(of: movie)
