@@ -4,7 +4,35 @@ import AppKit
 
 let out = URL(fileURLWithPath: CommandLine.arguments[1])
 
-enum Layer { case back, bulbs, word, flat }
+/// The curtain: red velvet parted a sliver, warm light spilling through. On the Apple TV the light,
+/// curtains and spill are separate layers, so the icon moves with the remote.
+enum Layer { case light, curtains, spill, flat }
+
+let rgb = CGColorSpaceCreateDeviceRGB()
+func color(_ r: CGFloat, _ g: CGFloat, _ b: CGFloat, _ a: CGFloat = 1) -> CGColor { CGColor(red: r, green: g, blue: b, alpha: a) }
+func gradient(_ colors: [CGColor], _ locations: [CGFloat]) -> CGGradient {
+    CGGradient(colorsSpace: rgb, colors: colors as CFArray, locations: locations)!
+}
+
+/// The same specks every time, so regenerating doesn't churn the images.
+struct Seeded: RandomNumberGenerator {
+    var state: UInt64
+    mutating func next() -> UInt64 {
+        state = state &* 6364136223846793005 &+ 1442695040888963407
+        return state
+    }
+}
+
+func grain(_ ctx: CGContext, _ W: CGFloat, _ H: CGFloat, _ amount: CGFloat) {
+    var rng = Seeded(state: 7)
+    let size = max(1.2, min(W, H) / 640)
+    for _ in 0..<Int(W * H / 40) {
+        let x = CGFloat.random(in: 0..<W, using: &rng), y = CGFloat.random(in: 0..<H, using: &rng)
+        let light = Bool.random(using: &rng)
+        ctx.setFillColor(light ? color(1, 1, 1, amount) : color(0, 0, 0, amount * 1.4))
+        ctx.fill(CGRect(x: x, y: y, width: size, height: size))
+    }
+}
 
 func render(_ w: Int, _ h: Int, _ layer: Layer, to path: String) {
     let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: w, pixelsHigh: h, bitsPerSample: 8, samplesPerPixel: 4,
@@ -13,52 +41,52 @@ func render(_ w: Int, _ h: Int, _ layer: Layer, to path: String) {
     NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
     let ctx = NSGraphicsContext.current!.cgContext
     let W = CGFloat(w), H = CGFloat(h)
-    // a square canvas sizes the sign by width, so the word fits
-    let unit = W == H ? W / 400 : H / 240
 
-    if layer == .back || layer == .flat {
-        let colors = [NSColor(red: 0.36, green: 0.09, blue: 0.16, alpha: 1).cgColor, NSColor(red: 0.07, green: 0.03, blue: 0.08, alpha: 1).cgColor]
-        let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors as CFArray, locations: [0, 1])!
-        ctx.drawRadialGradient(gradient, startCenter: CGPoint(x: W / 2, y: H * 0.55), startRadius: 0,
-                               endCenter: CGPoint(x: W / 2, y: H * 0.55), endRadius: max(W, H) * 0.62, options: [.drawsAfterEndLocation])
+    if layer == .light || layer == .flat {
+        ctx.setFillColor(color(0.10, 0.02, 0.04))
+        ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        ctx.drawLinearGradient(gradient([color(1, 0.85, 0.55), color(1, 0.55, 0.2, 0.9), color(0.5, 0.1, 0.05, 0)], [0, 0.35, 1]),
+                               start: CGPoint(x: W / 2, y: 0), end: CGPoint(x: W / 2, y: H), options: [])
     }
 
-    // the sign: centered, same proportions whatever the canvas
-    let signW = min(W * 0.8, 320 * unit), signH = 132 * unit
-    let sign = CGRect(x: (W - signW) / 2, y: (H - signH) / 2, width: signW, height: signH)
+    if layer == .curtains || layer == .flat {
+        // folds about as wide as on the square icon, however wide the canvas
+        let side = W * 0.48
+        let folds = max(4, Int((side / (H * 0.08)).rounded()))
+        let w = side / CGFloat(folds)
 
-    if layer == .bulbs || layer == .flat {
-        let bulb = 5.2 * unit
-        let across = 15, down = 6
-        var points: [CGPoint] = []
-        for i in 0...across {
-            let x = sign.minX + sign.width * CGFloat(i) / CGFloat(across)
-            points.append(CGPoint(x: x, y: sign.minY)); points.append(CGPoint(x: x, y: sign.maxY))
+        for left in [true, false] {
+            for i in 0..<folds {
+                let x0 = left ? CGFloat(i) * w : W - CGFloat(i + 1) * w
+                // each fold swings out toward the floor, opening the gap at the bottom
+                let pull = (left ? -1 : 1) * H * 0.05 * CGFloat(i + 1) / CGFloat(folds)
+                let fold = CGMutablePath()
+                fold.move(to: CGPoint(x: x0, y: H))
+                fold.addLine(to: CGPoint(x: x0 + w, y: H))
+                fold.addQuadCurve(to: CGPoint(x: x0 + w + pull, y: 0), control: CGPoint(x: x0 + w, y: H * 0.4))
+                fold.addLine(to: CGPoint(x: x0 + pull, y: 0))
+                fold.addQuadCurve(to: CGPoint(x: x0, y: H), control: CGPoint(x: x0, y: H * 0.4))
+
+                ctx.saveGState()
+                ctx.addPath(fold)
+                ctx.clip()
+                ctx.drawLinearGradient(gradient([color(0.22, 0.02, 0.06), color(0.62, 0.07, 0.14), color(0.30, 0.03, 0.08)], [0, 0.5, 1]),
+                                       start: CGPoint(x: x0 - H * 0.03, y: 0), end: CGPoint(x: x0 + w + H * 0.03, y: 0),
+                                       options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+                ctx.restoreGState()
+            }
         }
-        for j in 1..<down {
-            let y = sign.minY + sign.height * CGFloat(j) / CGFloat(down)
-            points.append(CGPoint(x: sign.minX, y: y)); points.append(CGPoint(x: sign.maxX, y: y))
-        }
-        for p in points {
-            ctx.setShadow(offset: .zero, blur: 9 * unit, color: NSColor(red: 1, green: 0.72, blue: 0.2, alpha: 0.95).cgColor)
-            ctx.setFillColor(NSColor(red: 1, green: 0.86, blue: 0.5, alpha: 1).cgColor)
-            ctx.fillEllipse(in: CGRect(x: p.x - bulb, y: p.y - bulb, width: bulb * 2, height: bulb * 2))
-        }
-        ctx.setShadow(offset: .zero, blur: 0, color: nil)
     }
 
-    if layer == .word || layer == .flat {
-        let base = NSFont.systemFont(ofSize: 50 * unit, weight: .heavy)
-        let font = base.fontDescriptor.withDesign(.rounded).flatMap { NSFont(descriptor: $0, size: 50 * unit) } ?? base
-        let shadow = NSShadow()
-        shadow.shadowColor = NSColor.black.withAlphaComponent(0.55)
-        shadow.shadowBlurRadius = 6 * unit
-        shadow.shadowOffset = NSSize(width: 0, height: -2 * unit)
-        let text = NSAttributedString(string: "Marquee", attributes: [
-            .font: font, .foregroundColor: NSColor.white, .kern: -0.5 * unit, .shadow: shadow,
-        ])
-        let size = text.size()
-        text.draw(at: CGPoint(x: (W - size.width) / 2, y: (H - size.height) / 2))
+    if layer == .spill || layer == .flat {
+        // light catching the inner edges of the curtains
+        ctx.drawRadialGradient(gradient([color(1, 0.7, 0.35, 0.35), color(1, 0.6, 0.3, 0)], [0, 1]),
+                               startCenter: CGPoint(x: W / 2, y: H * 0.1), startRadius: 0,
+                               endCenter: CGPoint(x: W / 2, y: H * 0.1), endRadius: H * 0.5, options: [])
+    }
+
+    if layer == .flat || layer == .curtains {
+        grain(ctx, W, H, 0.03)
     }
 
     NSGraphicsContext.restoreGraphicsState()
@@ -101,7 +129,7 @@ write("""
 
 """, "\(brand)/Contents.json")
 
-let layers: [(String, Layer)] = [("Front", .word), ("Middle", .bulbs), ("Back", .back)]
+let layers: [(String, Layer)] = [("Front", .spill), ("Middle", .curtains), ("Back", .light)]
 
 for (stack, sizes) in [("App Icon", [(400, 240, "1x"), (800, 480, "2x")]), ("App Icon - App Store", [(1280, 768, "1x")])] {
     let list = layers.map { #"    { "filename" : "\#($0.0).imagestacklayer" }"# }.joined(separator: ",\n")
