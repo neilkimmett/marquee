@@ -25,7 +25,11 @@ SOURCES, FRAMEWORKS, RESOURCES = ID(5), ID(6), ID(7)
 TARGET, CFG_LIST, CFG_DEBUG, CFG_RELEASE = ID(8), ID(9), ID(10), ID(11)
 BF_NUKE, BF_SENTRY, BF_TELEMETRY = ID(12), ID(13), ID(14)
 PD_NUKE, PD_SENTRY, PD_TELEMETRY = ID(15), ID(16), ID(17)
-TS_REF, BF_TS_LINK, BF_TS_EMBED, EMBED = ID(18), ID(19), ID(20), ID(21)
+# TailnetKit: the in-app Tailscale node, a local Swift package in the Pantry repo beside this one.
+# It builds as a stub on tvOS, so it needs no platform filter. (IDs 20 and 21 were the old
+# hand-embedded TailscaleKit.xcframework.)
+PKG_TAILNET, BF_TAILNET, PD_TAILNET = ID(18), ID(19), ID(22)
+TAILNET_PATH = "../pantry/ios/TailnetKit"
 
 RUDDARR_GROUP = "BBAD4CBC2FF4A8FC0066994A"
 
@@ -48,26 +52,12 @@ def replace_once(text, old, new):
 out = src
 
 out = insert_before(out, "/* End PBXBuildFile section */", f"""\t\t{BF_NUKE} /* NukeUI in Frameworks */ = {{isa = PBXBuildFile; productRef = {PD_NUKE} /* NukeUI */; }};
-\t\t{BF_TS_LINK} /* TailscaleKit.xcframework in Frameworks */ = {{isa = PBXBuildFile; fileRef = {TS_REF} /* TailscaleKit.xcframework */; platformFilter = ios; }};
-\t\t{BF_TS_EMBED} /* TailscaleKit.xcframework in Embed Frameworks */ = {{isa = PBXBuildFile; fileRef = {TS_REF} /* TailscaleKit.xcframework */; platformFilter = ios; settings = {{ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }}; }};
-""")
-
-out = insert_before(out, "/* End PBXCopyFilesBuildPhase section */", f"""\t\t{EMBED} /* Embed Frameworks */ = {{
-\t\t\tisa = PBXCopyFilesBuildPhase;
-\t\t\tbuildActionMask = 2147483647;
-\t\t\tdstPath = "";
-\t\t\tdstSubfolderSpec = 10;
-\t\t\tfiles = (
-\t\t\t\t{BF_TS_EMBED} /* TailscaleKit.xcframework in Embed Frameworks */,
-\t\t\t);
-\t\t\tname = "Embed Frameworks";
-\t\t\trunOnlyForDeploymentPostprocessing = 0;
-\t\t}};
+\t\t{BF_TAILNET} /* TailnetKit in Frameworks */ = {{isa = PBXBuildFile; productRef = {PD_TAILNET} /* TailnetKit */; }};
 """)
 
 out = insert_before(out, "/* End PBXFileReference section */",
     f"\t\t{APP_REF} /* Marquee.app */ = {{isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Marquee.app; sourceTree = BUILT_PRODUCTS_DIR; }};\n"
-    f"\t\t{TS_REF} /* TailscaleKit.xcframework */ = {{isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = Vendor/TailscaleKit.xcframework; sourceTree = \"<group>\"; }};\n")
+    )
 
 members = "".join(f"\t\t\t\t{quote(p)},\n" for p in sorted(shared))
 out = insert_before(out, "/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */", f"""\t\t{EXC_SHARED} /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {{
@@ -97,7 +87,7 @@ out = insert_before(out, "/* End PBXFrameworksBuildPhase section */", f"""\t\t{F
 \t\t\tbuildActionMask = 2147483647;
 \t\t\tfiles = (
 \t\t\t\t{BF_NUKE} /* NukeUI in Frameworks */,
-\t\t\t\t{BF_TS_LINK} /* TailscaleKit.xcframework in Frameworks */,
+\t\t\t\t{BF_TAILNET} /* TailnetKit in Frameworks */,
 \t\t\t);
 \t\t\trunOnlyForDeploymentPostprocessing = 0;
 \t\t}};
@@ -105,7 +95,7 @@ out = insert_before(out, "/* End PBXFrameworksBuildPhase section */", f"""\t\t{F
 
 out = replace_once(out,
     "\t\t\t\tBBAD4DAB2FF4A8FE0066994A /* NotificationService */,\n\t\t\t\tBBAD4DB52FF4A9000066994A /* Tests */,\n\t\t\t\tBBAD4DC02FF4A9020066994A /* TestFlight */,",
-    f"\t\t\t\tBBAD4DAB2FF4A8FE0066994A /* NotificationService */,\n\t\t\t\t{GROUP} /* Marquee */,\n\t\t\t\t{TS_REF} /* TailscaleKit.xcframework */,\n\t\t\t\tBBAD4DB52FF4A9000066994A /* Tests */,\n\t\t\t\tBBAD4DC02FF4A9020066994A /* TestFlight */,")
+    f"\t\t\t\tBBAD4DAB2FF4A8FE0066994A /* NotificationService */,\n\t\t\t\t{GROUP} /* Marquee */,\n\t\t\t\tBBAD4DB52FF4A9000066994A /* Tests */,\n\t\t\t\tBBAD4DC02FF4A9020066994A /* TestFlight */,")
 
 out = replace_once(out,
     "\t\t\t\tBB000000000000000000AAA2 /* Tests.xctest */,\n\t\t\t);\n\t\t\tname = Products;",
@@ -118,7 +108,6 @@ out = insert_before(out, "/* End PBXNativeTarget section */", f"""\t\t{TARGET} /
 \t\t\t\t{SOURCES} /* Sources */,
 \t\t\t\t{FRAMEWORKS} /* Frameworks */,
 \t\t\t\t{RESOURCES} /* Resources */,
-\t\t\t\t{EMBED} /* Embed Frameworks */,
 \t\t\t);
 \t\t\tbuildRules = (
 \t\t\t);
@@ -130,6 +119,7 @@ out = insert_before(out, "/* End PBXNativeTarget section */", f"""\t\t{TARGET} /
 \t\t\tname = Marquee;
 \t\t\tpackageProductDependencies = (
 \t\t\t\t{PD_NUKE} /* NukeUI */,
+\t\t\t\t{PD_TAILNET} /* TailnetKit */,
 \t\t\t);
 \t\t\tproductName = Marquee;
 \t\t\tproductReference = {APP_REF} /* Marquee.app */;
@@ -241,6 +231,21 @@ out = insert_before(out, "/* End XCSwiftPackageProductDependency section */", f"
 \t\t\tpackage = BBA54BE12B563E2000CA0F3E /* XCRemoteSwiftPackageReference "Nuke" */;
 \t\t\tproductName = NukeUI;
 \t\t}};
+\t\t{PD_TAILNET} /* TailnetKit */ = {{
+\t\t\tisa = XCSwiftPackageProductDependency;
+\t\t\tproductName = TailnetKit;
+\t\t}};
+""")
+
+swiftlint = '\t\t\t\tBB846F2B2E7DE0C700E0A367 /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */,\n'
+out = replace_once(out, swiftlint, swiftlint + f'\t\t\t\t{PKG_TAILNET} /* XCLocalSwiftPackageReference "{TAILNET_PATH}" */,\n')
+out = insert_before(out, "/* Begin XCRemoteSwiftPackageReference section */", f"""/* Begin XCLocalSwiftPackageReference section */
+\t\t{PKG_TAILNET} /* XCLocalSwiftPackageReference "{TAILNET_PATH}" */ = {{
+\t\t\tisa = XCLocalSwiftPackageReference;
+\t\t\trelativePath = {TAILNET_PATH};
+\t\t}};
+/* End XCLocalSwiftPackageReference section */
+
 """)
 
 # packages inherit the project-level deployment target, without one they build for tvOS 100

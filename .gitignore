@@ -64,5 +64,5 @@ playground.xcworkspace
 # Add this line if you want to avoid checking in source code from the Xcode workspace
 # *.xcworkspace
 
-# Built by scripts/build-tailscalekit.sh
+# Left from when TailscaleKit was built here; it now lives in ../pantry/ios/TailnetKit
 /Vendor/TailscaleKit.xcframework

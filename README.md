@@ -18,7 +18,7 @@ This fork adds **Marquee**, an Apple TV and iPhone app for the person in the hou
 
 Building:
 
-- Run `scripts/build-tailscalekit.sh` once (needs Go, `brew install go`). It builds `Vendor/TailscaleKit.xcframework`, which is ~70 MB and so not committed. The tvOS build doesn't need it.
+- The in-app Tailscale node is TailnetKit, a Swift package in the Pantry repo, which must sit beside this one (`../pantry/ios/TailnetKit`). Run `sh ../pantry/ios/TailnetKit/scripts/build-tailscalekit.sh` once (needs Go, `brew install go`). It builds `TailscaleKit.xcframework` there, which is ~90 MB and so not committed. Xcode needs it to open the project at all, so the tvOS build needs it too, though Apple TV doesn't use Tailscale.
 - Build the `Marquee` scheme for an Apple TV or an iPhone. Pass the `-demo` launch argument to run on the bundled preview data without a server.
 - `scripts/marquee-testflight.sh [tvos|ios|all]` archives and uploads to TestFlight.
 - Marquee leaves Sentry out: the shared Ruddarr files skip `import Sentry` under the target's `MARQUEE` compilation condition.

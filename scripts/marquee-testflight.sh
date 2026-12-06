@@ -4,8 +4,8 @@
 # Usage: scripts/marquee-testflight.sh [tvos|ios|all] [build number]
 #   platform defaults to all, build number to a timestamp
 #
-# Needs Xcode signed in to the team below, and for iOS, Vendor/TailscaleKit.xcframework
-# (scripts/build-tailscalekit.sh). Archives are built unsigned and signed for distribution
+# Needs Xcode signed in to the team below, and TailnetKit's TailscaleKit.xcframework
+# (sh ../pantry/ios/TailnetKit/scripts/build-tailscalekit.sh). Archives are built unsigned and signed for distribution
 # on export, because development signing needs a device registered with the team and
 # App Store signing does not.
 set -euo pipefail

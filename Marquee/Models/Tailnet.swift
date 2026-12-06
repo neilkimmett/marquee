@@ -1,8 +1,5 @@
 import Foundation
-
-#if canImport(TailscaleKit)
-import TailscaleKit
-#endif
+import TailnetKit
 
 /// Marquee's own small Tailscale node, so the phone can reach Radarr and Sonarr away from
 /// home without the Tailscale app running.
@@ -10,6 +7,9 @@ import TailscaleKit
 /// It joins the tailnet once with an auth key, then keeps its identity on the device and
 /// rejoins by itself on later launches. Requests to the servers go through it; nothing
 /// else on the phone does.
+///
+/// The node itself is `TailnetNode` from TailnetKit, the package Marquee shares with the other
+/// apps that reach the Mac mini this way (in the Pantry repo). This class is what the screens watch.
 @MainActor
 @Observable
 final class Tailnet {
@@ -31,13 +31,7 @@ final class Tailnet {
     }
 
     /// Only the iPhone and iPad builds include Tailscale. The Apple TV stays at home.
-    static var isAvailable: Bool {
-        #if canImport(TailscaleKit)
-            true
-        #else
-            false
-        #endif
-    }
+    static var isAvailable: Bool { TailnetNode.isAvailable }
 
     private(set) var state: State = .off
 
@@ -46,13 +40,9 @@ final class Tailnet {
         didSet { dependencies.store.set(hasJoined, forKey: "tailnetJoined") }
     }
 
-    #if canImport(TailscaleKit)
-        @ObservationIgnored private var node: TailscaleNode?
-    #endif
-
-    private var directory: URL {
-        URL.applicationSupportDirectory.appending(path: "tailscale", directoryHint: .isDirectory)
-    }
+    /// "tailscale" is where this install keeps the node's identity; changing it would make every
+    /// phone join again.
+    @ObservationIgnored private let node = TailnetNode(directoryName: "tailscale")
 
     /// Rejoins on launch if this device joined before.
     func resume() async {
@@ -70,13 +60,9 @@ final class Tailnet {
 
     /// Leaves the tailnet and forgets this device's identity. Joining again needs a new key.
     func leave() async {
-        #if canImport(TailscaleKit)
-            try? await node?.close()
-            node = nil
-        #endif
+        await node.erase()
 
         API.session = .shared
-        try? FileManager.default.removeItem(at: directory)
 
         hasJoined = false
         state = .off
@@ -85,82 +71,51 @@ final class Tailnet {
     /// iOS can reclaim the node's local proxy while the app is suspended, so make a fresh
     /// session pointing at it whenever the app comes back.
     func reconnect() async {
-        #if canImport(TailscaleKit)
-            guard let node, case .connected = state else { return }
+        guard case .connected = state else { return }
 
-            if let session = try? await Self.session(through: node) {
-                API.session = session
-            }
-        #endif
+        if let session = try? await session() {
+            API.session = session
+        }
     }
 
     private func start(authKey: String?) async {
-        #if canImport(TailscaleKit)
-            state = .joining
+        guard Self.isAvailable else { return }
 
-            do {
-                try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        state = .joining
 
-                if let node {
-                    try? await node.close()
-                    self.node = nil
-                }
+        do {
+            await node.stop()
 
-                let config = Configuration(
-                    hostName: Self.hostName,
-                    path: directory.path(percentEncoded: false),
-                    authKey: authKey,
-                    controlURL: kDefaultControlURL,
-                    ephemeral: false
-                )
+            // without the limit, a bad or spent key would wait for a login that never comes
+            try await node.start(hostName: Self.hostName, authKey: authKey, timeout: .seconds(45))
 
-                let node = try TailscaleNode(config: config, logger: nil)
-                self.node = node
+            API.session = try await session()
 
-                // `up()` waits for login, which never comes with a bad or spent key
-                try await withThrowingTaskGroup(of: Void.self) { group in
-                    group.addTask { try await node.up() }
-                    group.addTask {
-                        try await Task.sleep(for: .seconds(45))
-                        throw Failure.timedOut
-                    }
+            hasJoined = true
+            state = .connected(address: await node.ip4())
+        } catch {
+            await node.stop()
+            API.session = .shared
 
-                    try await group.next()
-                    group.cancelAll()
-                }
-
-                API.session = try await Self.session(through: node)
-
-                hasJoined = true
-                state = .connected(address: try? await node.addrs().ip4)
-            } catch {
-                try? await node?.close()
-                node = nil
-                API.session = .shared
-
-                state = error is Failure
-                    ? .failed(message: error.localizedDescription, detail: nil)
-                    : .failed(message: String(localized: "Couldn't join Tailscale."), detail: technicalDetail(error))
-            }
-        #endif
+            state = error as? TailnetError == .timedOut
+                ? .failed(message: Failure.timedOut.localizedDescription, detail: nil)
+                : .failed(message: String(localized: "Couldn't join Tailscale."), detail: technicalDetail(error))
+        }
     }
 
-    #if canImport(TailscaleKit)
-        private static func session(through node: TailscaleNode) async throws -> URLSession {
-            let (configuration, _) = try await URLSessionConfiguration.tailscaleSession(node)
-            configuration.waitsForConnectivity = false
+    private func session() async throws -> URLSession {
+        let configuration = try await node.sessionConfiguration(persistent: true)
+        configuration.waitsForConnectivity = false
 
-            return URLSession(configuration: configuration)
-        }
-    #endif
+        return URLSession(configuration: configuration)
+    }
 
     /// How the device shows in the Tailscale admin console: unique and kept for good, so Marquee
     /// Hub can remove exactly this node when the device is removed there.
     static var hostName: String {
         if let name = dependencies.store.string(forKey: "tailnetHostName") { return name }
 
-        let alphabet = Array("abcdefghijklmnopqrstuvwxyz0123456789")
-        let name = "marquee-" + String((0..<10).map { _ in alphabet.randomElement()! })
+        let name = TailnetNode.newHostName(prefix: "marquee-", length: 10)
         dependencies.store.set(name, forKey: "tailnetHostName")
 
         return name

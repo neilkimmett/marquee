@@ -26,9 +26,9 @@ https = 8796
 target = "http://127.0.0.1:8796"
 
 # Phones get a single-use Tailscale key from Pantry's tailnet service, join as tag:marquee-app, and
-# may reach only these ports here: the hub, Radarr, Sonarr and Plex.
+# may reach only these ports here: Radarr, Sonarr and Plex. Not the hub: its page is for this Mac.
 [tailnet]
-ports = [8796, 7878, 8989, 32400]
+ports = [7878, 8989, 32400]
 
 [domains]
 marquee = "http://127.0.0.1:8796"
