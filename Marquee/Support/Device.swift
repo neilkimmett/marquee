@@ -69,6 +69,16 @@ extension View {
         #endif
     }
 
+    /// For actions that undo something, like Remove: quieter than the main action.
+    func secondaryActionButtonStyle() -> some View {
+        #if os(tvOS)
+            self
+        #else
+            buttonStyle(.bordered)
+                .controlSize(.large)
+        #endif
+    }
+
     /// Side margins on the phone. The TV's safe area already keeps content off the edges.
     func phoneMargins() -> some View {
         padding(.horizontal, sized(tv: 0, phone: 16))

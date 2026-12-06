@@ -282,6 +282,45 @@ extension Library {
         }
     }
 
+    /// Whether `title` was asked for but there's nothing of it to watch yet, so it can be taken back.
+    func canRemove(_ title: Title) -> Bool {
+        switch current(title) {
+        case .movie(let movie): movie.exists && !movie.isDownloaded
+        case .series(let series): series.exists && series.episodeFileCount == 0
+        }
+    }
+
+    /// Takes back something asked for by mistake: cancels its downloads and removes it from Radarr or
+    /// Sonarr. Only for things with nothing downloaded yet, so no files are touched.
+    func remove(_ title: Title) async throws {
+        guard canRemove(title) else { return }
+
+        let target = current(title)
+
+        let (instance, tasks): (Instance?, [QueueItem]) = switch target {
+        case .movie(let movie):
+            (movieInstance, Queue.shared.active.filter { $0.movieId == movie.id && $0.instanceId == radarr.id })
+        case .series(let series):
+            (seriesInstance, Queue.shared.active.filter { $0.seriesId == series.id && $0.instanceId == sonarr.id })
+        }
+
+        if let instance {
+            for task in tasks {
+                _ = try await dependencies.api.instance.deleteQueueTask(task.id, true, false, false, instance)
+                Queue.shared.markDeleted(task)
+            }
+        }
+
+        switch target {
+        case .movie(let movie):
+            guard await radarr.movies.delete(movie, addExclusion: false, deleteFiles: true) else { throw failure(radarr.movies.error) }
+        case .series(let series):
+            guard await sonarr.series.delete(series, addExclusion: false, deleteFiles: true) else { throw failure(sonarr.series.error) }
+        }
+
+        await Queue.shared.fetchTasks()
+    }
+
     private func request(_ movie: Movie) async throws {
         var movie = movie
 

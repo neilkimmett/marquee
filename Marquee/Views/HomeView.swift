@@ -13,9 +13,11 @@ struct HomeView: View {
 
     private let discovery = Discovery.shared
 
-    private let columns = Device.isTV
-        ? Array(repeating: GridItem(.fixed(PosterCard.width), spacing: 44, alignment: .top), count: 6)
-        : [GridItem(.adaptive(minimum: PosterCard.width), spacing: 12, alignment: .top)]
+    /// As many columns as fit: on the TV the grid keyboard can take the left of the screen.
+    private let columns = [
+        GridItem(.adaptive(minimum: PosterCard.width, maximum: Device.isTV ? PosterCard.width : .infinity),
+                 spacing: sized(tv: 44, phone: 12), alignment: .top),
+    ]
 
     var body: some View {
         NavigationStack(path: $path) {

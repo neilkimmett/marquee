@@ -49,6 +49,8 @@ struct TitleDetail: View {
 
     @State private var isWorking = false
     @State private var asked = false
+    @State private var removed = false
+    @State private var confirmsRemoval = false
     @State private var problem: (message: String, detail: String?)?
 
     @State private var plexLink: URL?
@@ -200,6 +202,23 @@ struct TitleDetail: View {
             case .queued, .downloading, .finishing, .stuck, .comingSoon:
                 EmptyView()
             }
+
+            if library.canRemove(title) {
+                Button(role: .destructive) {
+                    confirmsRemoval = true
+                } label: {
+                    working(Label("Remove", systemImage: "xmark"))
+                }
+                .secondaryActionButtonStyle()
+                .disabled(isWorking)
+            }
+        }
+        .confirmationDialog("Remove \(title.name)?", isPresented: $confirmsRemoval, titleVisibility: .visible) {
+            Button("Remove", role: .destructive) {
+                act(removing: true) { try await library.remove(title) }
+            }
+        } message: {
+            Text("Marquee will stop looking for it and cancel any download. You can ask for it again later.")
         }
 
         if let problem {
@@ -210,6 +229,10 @@ struct TitleDetail: View {
 
                 TechnicalDetail(problem.detail)
             }
+        } else if removed {
+            Label("Removed. It won't be downloaded.", systemImage: "checkmark.circle.fill")
+                .font(.callout)
+                .foregroundStyle(.secondary)
         } else if asked {
             Label("Asked for it. Marquee will take it from here.", systemImage: "checkmark.circle.fill")
                 .font(.callout)
@@ -248,7 +271,7 @@ struct TitleDetail: View {
         .frame(maxWidth: sized(tv: nil, phone: .infinity))
     }
 
-    func act(_ action: @escaping () async throws -> Void) {
+    func act(removing: Bool = false, _ action: @escaping () async throws -> Void) {
         guard !isWorking else { return }
 
         isWorking = true
@@ -257,7 +280,8 @@ struct TitleDetail: View {
         Task {
             do {
                 try await action()
-                asked = true
+                asked = !removing
+                removed = removing
             } catch {
                 problem = (error.localizedDescription, technicalDetail(error))
             }
