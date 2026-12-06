@@ -9,8 +9,7 @@ health = "http://127.0.0.1:8796/healthz"
 [launchd]
 command = ["bun", "src/index.ts"]
 cwd = "hub"
-# Paired devices and request defaults survive deploys. .env holds the Tailscale OAuth client
-# (TS_OAUTH_CLIENT_ID, TS_OAUTH_CLIENT_SECRET), which Bun loads from the working directory.
+# Paired devices and request defaults survive deploys.
 links = ["shared/data:hub/data", "shared/.env:hub/.env"]
 
 [launchd.env]
@@ -25,6 +24,11 @@ HUB_DEVICE_HOST = "0.0.0.0"
 [[tailscale]]
 https = 8796
 target = "http://127.0.0.1:8796"
+
+# Phones get a single-use Tailscale key from Pantry's tailnet service, join as tag:marquee-app, and
+# may reach only these ports here: the hub, Radarr, Sonarr and Plex.
+[tailnet]
+ports = [8796, 7878, 8989, 32400]
 
 [domains]
 marquee = "http://127.0.0.1:8796"

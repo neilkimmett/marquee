@@ -377,8 +377,8 @@ async function page(): Promise<string> {
 
     <section><h2>Away from home · Tailscale</h2>${tailnet.isConfigured
       ? `<p class="good">Phones get their own single-use key when they're set up, and join your tailnet as ${escape(tailnet.TAG)} without the Tailscale app.</p>`
-      : `<p class="muted">Optional, for iPhones and iPads. Like Lunchbox: create ${escape(tailnet.TAG)}, an OAuth client that owns it with the
-          <code>auth_keys</code> and <code>devices:core</code> scopes, and put TS_OAUTH_CLIENT_ID and TS_OAUTH_CLIENT_SECRET in the hub's .env.</p>`}
+      : `<p class="muted">Optional, for iPhones and iPads. Keys come from Pantry's tailnet service, which the hub is given
+          when Pantry starts it. On the Mac, <code>pantry tailnet</code> says what's missing.</p>`}
     </section>
 
     <div class="save"><button class="primary">Save</button></div>
