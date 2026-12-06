@@ -1,4 +1,6 @@
+#if !MARQUEE
 import Sentry
+#endif
 import Foundation
 
 @MainActor

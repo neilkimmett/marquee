@@ -14,7 +14,6 @@
 		BBCEA1100000000000000F5A /* CHANGELOG.md in Resources */ = {isa = PBXBuildFile; fileRef = BB25B5EE2FEEF1C300A31109 /* CHANGELOG.md */; };
 		BBDA77612BDACD3C00568E64 /* NukeUI in Frameworks */ = {isa = PBXBuildFile; productRef = BBDA77602BDACD3C00568E64 /* NukeUI */; };
 		7A4D4152515545450000000C /* NukeUI in Frameworks */ = {isa = PBXBuildFile; productRef = 7A4D4152515545450000000F /* NukeUI */; };
-		7A4D4152515545450000000D /* Sentry in Frameworks */ = {isa = PBXBuildFile; productRef = 7A4D41525155454500000010 /* Sentry */; };
 		7A4D41525155454500000013 /* TailscaleKit.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7A4D41525155454500000012 /* TailscaleKit.xcframework */; platformFilter = ios; };
 		7A4D41525155454500000014 /* TailscaleKit.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 7A4D41525155454500000012 /* TailscaleKit.xcframework */; platformFilter = ios; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
@@ -285,7 +284,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				7A4D4152515545450000000C /* NukeUI in Frameworks */,
-				7A4D4152515545450000000D /* Sentry in Frameworks */,
 				7A4D41525155454500000013 /* TailscaleKit.xcframework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -414,7 +412,6 @@
 			name = Marquee;
 			packageProductDependencies = (
 				7A4D4152515545450000000F /* NukeUI */,
-				7A4D41525155454500000010 /* Sentry */,
 			);
 			productName = Marquee;
 			productReference = 7A4D41525155454500000001 /* Marquee.app */;
@@ -1002,7 +999,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Marquee;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.entertainment";
-				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Marquee uses the local network to reach Radarr and Sonarr.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Marquee uses the local network to find Marquee Hub and reach Radarr, Sonarr and Plex.";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
@@ -1017,6 +1014,7 @@
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) MARQUEE";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_STRICT_CONCURRENCY = complete;
 				SWIFT_UPCOMING_FEATURE_CONCISE_MAGIC_FILE = YES;
@@ -1054,7 +1052,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Marquee;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.entertainment";
-				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Marquee uses the local network to reach Radarr and Sonarr.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Marquee uses the local network to find Marquee Hub and reach Radarr, Sonarr and Plex.";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
@@ -1069,6 +1067,7 @@
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) MARQUEE";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_STRICT_CONCURRENCY = complete;
 				SWIFT_UPCOMING_FEATURE_CONCISE_MAGIC_FILE = YES;
@@ -1208,11 +1207,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = BBA54BE12B563E2000CA0F3E /* XCRemoteSwiftPackageReference "Nuke" */;
 			productName = NukeUI;
-		};
-		7A4D41525155454500000010 /* Sentry */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = BB715EBD2CCAA2AD003B12A0 /* XCRemoteSwiftPackageReference "sentry-cocoa" */;
-			productName = Sentry;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

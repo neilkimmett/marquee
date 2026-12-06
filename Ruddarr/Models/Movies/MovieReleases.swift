@@ -1,5 +1,7 @@
 import SwiftUI
+#if !MARQUEE
 import Sentry
+#endif
 
 @MainActor
 @Observable

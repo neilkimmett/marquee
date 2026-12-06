@@ -14,13 +14,15 @@ This fork adds **Marquee**, an Apple TV and iPhone app for the person in the hou
 - **Setup** is the only technical screen: server address, API key, and the quality and folder to use for requests. It also links Plex with a plex.tv/link code, so "Watch in Plex" opens the movie or show itself.
 - When something goes wrong, the friendly message comes with a small grey technical line (the Radarr/Sonarr status message or HTTP error) for whoever looks after the server.
 
-- **Away from home** (iPhone and iPad only): Marquee embeds Tailscale ([TailscaleKit](https://github.com/tailscale/libtailscale/tree/main/swift)), so the phone reaches Radarr, Sonarr and Plex over your tailnet without the Tailscale app. Paste an auth key from the Tailscale admin console into Setup once; Marquee keeps its identity and rejoins by itself. Then use the servers' Tailscale addresses. Only Marquee's own requests go through it.
+- **Marquee Hub** sets everything up with no typing. It's a small server (`hub/`) on the Mac that runs Radarr, Sonarr and Plex: it reads their API keys and the Plex account from the Mac, and announces itself on the home network with Bonjour. Marquee on an Apple TV or iPhone finds it, asks to be set up, and waits; approve the device on the hub's page and it sets itself up, then picks up later changes each time it opens. The hub's page is also where you pick the quality and folder for requests and paste the Tailscale key for phones. Pantry runs it on the mini (`pantry.toml`, deploy with `git push pantry marquee-tvos:main`); the page is at https://mini.taildd333.ts.net:8796, tailnet only.
+- **Away from home** (iPhone and iPad only): Marquee embeds Tailscale ([TailscaleKit](https://github.com/tailscale/libtailscale/tree/main/swift)), so the phone reaches Radarr, Sonarr and Plex over your tailnet without the Tailscale app. The hub hands phones the auth key pasted on its page (or paste one into Setup); Marquee keeps its identity and rejoins by itself. Then use the servers' Tailscale addresses. Only Marquee's own requests go through it.
 
 Building:
 
 - Run `scripts/build-tailscalekit.sh` once (needs Go, `brew install go`). It builds `Vendor/TailscaleKit.xcframework`, which is ~70 MB and so not committed. The tvOS build doesn't need it.
 - Build the `Marquee` scheme for an Apple TV or an iPhone. Pass the `-demo` launch argument to run on the bundled preview data without a server.
 - `scripts/marquee-testflight.sh [tvos|ios|all]` archives and uploads to TestFlight.
+- Marquee leaves Sentry out: the shared Ruddarr files skip `import Sentry` under the target's `MARQUEE` compilation condition.
 
 Marquee's code lives in `Marquee/`. The Ruddarr files it shares are listed in `scripts/marquee/shared-files.txt`. After merging upstream, regenerate the Marquee target with `python3 scripts/marquee/generate-project.py . scripts/marquee/shared-files.txt`: it starts from upstream's project file and adds Marquee, so Ruddarr's own targets stay exactly as upstream has them. `scripts/marquee/generate-icons.swift` draws the icons.
 

@@ -1,6 +1,8 @@
 import Foundation
 import Combine
+#if !MARQUEE
 import Sentry
+#endif
 
 enum QueueKey: Hashable {
     case movie(instanceId: UUID, id: Int)

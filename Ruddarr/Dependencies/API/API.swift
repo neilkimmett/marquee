@@ -1,4 +1,7 @@
+import Foundation
+#if !MARQUEE
 import Sentry
+#endif
 import Synchronization
 
 struct API: Sendable {

@@ -1,0 +1,33 @@
+# How Pantry runs Marquee Hub on the Mac mini. Deploy with: git push pantry marquee-tvos:main
+name = "marquee"
+# Runs on the Mac itself, not in a container: it announces itself with Bonjour on the home
+# network, reads Radarr's and Sonarr's config files and Plex's preferences, and Apple TVs and
+# phones on the Wi-Fi connect to it directly.
+runtime = "launchd"
+health = "http://127.0.0.1:8796/healthz"
+
+[launchd]
+command = ["bun", "src/index.ts"]
+cwd = "hub"
+# Paired devices, request defaults and the Tailscale key survive deploys.
+links = ["shared/data:hub/data"]
+
+[launchd.env]
+# The admin page is loopback only; Tailscale below is the one way in to it.
+HUB_ADMIN_HOST = "127.0.0.1"
+HUB_ADMIN_URL = "https://mini.taildd333.ts.net:8796"
+# The exception to loopback-only: devices on the home network pair and fetch their setup here.
+# It answers only /pair and, for devices approved on the admin page, /config.
+HUB_DEVICE_HOST = "0.0.0.0"
+
+# Tailnet only. No Funnel.
+[[tailscale]]
+https = 8796
+target = "http://127.0.0.1:8796"
+
+[domains]
+marquee = "http://127.0.0.1:8796"
+
+[backup]
+paths = ["data"]
+keep = 14

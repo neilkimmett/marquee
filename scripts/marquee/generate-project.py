@@ -48,7 +48,6 @@ def replace_once(text, old, new):
 out = src
 
 out = insert_before(out, "/* End PBXBuildFile section */", f"""\t\t{BF_NUKE} /* NukeUI in Frameworks */ = {{isa = PBXBuildFile; productRef = {PD_NUKE} /* NukeUI */; }};
-\t\t{BF_SENTRY} /* Sentry in Frameworks */ = {{isa = PBXBuildFile; productRef = {PD_SENTRY} /* Sentry */; }};
 \t\t{BF_TS_LINK} /* TailscaleKit.xcframework in Frameworks */ = {{isa = PBXBuildFile; fileRef = {TS_REF} /* TailscaleKit.xcframework */; platformFilter = ios; }};
 \t\t{BF_TS_EMBED} /* TailscaleKit.xcframework in Embed Frameworks */ = {{isa = PBXBuildFile; fileRef = {TS_REF} /* TailscaleKit.xcframework */; platformFilter = ios; settings = {{ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }}; }};
 """)
@@ -98,7 +97,6 @@ out = insert_before(out, "/* End PBXFrameworksBuildPhase section */", f"""\t\t{F
 \t\t\tbuildActionMask = 2147483647;
 \t\t\tfiles = (
 \t\t\t\t{BF_NUKE} /* NukeUI in Frameworks */,
-\t\t\t\t{BF_SENTRY} /* Sentry in Frameworks */,
 \t\t\t\t{BF_TS_LINK} /* TailscaleKit.xcframework in Frameworks */,
 \t\t\t);
 \t\t\trunOnlyForDeploymentPostprocessing = 0;
@@ -132,7 +130,6 @@ out = insert_before(out, "/* End PBXNativeTarget section */", f"""\t\t{TARGET} /
 \t\t\tname = Marquee;
 \t\t\tpackageProductDependencies = (
 \t\t\t\t{PD_NUKE} /* NukeUI */,
-\t\t\t\t{PD_SENTRY} /* Sentry */,
 \t\t\t);
 \t\t\tproductName = Marquee;
 \t\t\tproductReference = {APP_REF} /* Marquee.app */;
@@ -189,7 +186,7 @@ def config(ident, name):
         "INFOPLIST_KEY_CFBundleDisplayName": "Marquee",
         "INFOPLIST_KEY_ITSAppUsesNonExemptEncryption": "NO",
         "INFOPLIST_KEY_LSApplicationCategoryType": '"public.app-category.entertainment"',
-        "INFOPLIST_KEY_NSLocalNetworkUsageDescription": '"Marquee uses the local network to reach Radarr and Sonarr."',
+        "INFOPLIST_KEY_NSLocalNetworkUsageDescription": '"Marquee uses the local network to find Marquee Hub and reach Radarr, Sonarr and Plex."',
         "INFOPLIST_KEY_UILaunchScreen_Generation": "YES",
         "INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad": '"UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"',
         "INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone": "UIInterfaceOrientationPortrait",
@@ -204,6 +201,8 @@ def config(ident, name):
         "SUPPORTS_MACCATALYST": "NO",
         "SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD": "NO",
         "SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD": "NO",
+        # shared Ruddarr files skip `import Sentry` with this; Marquee doesn't use Sentry
+        "SWIFT_ACTIVE_COMPILATION_CONDITIONS": '"$(inherited) MARQUEE"',
         "SWIFT_EMIT_LOC_STRINGS": "YES",
         "SWIFT_STRICT_CONCURRENCY": "complete",
         "SWIFT_VERSION": "6.0",
@@ -241,11 +240,6 @@ out = insert_before(out, "/* End XCSwiftPackageProductDependency section */", f"
 \t\t\tisa = XCSwiftPackageProductDependency;
 \t\t\tpackage = BBA54BE12B563E2000CA0F3E /* XCRemoteSwiftPackageReference "Nuke" */;
 \t\t\tproductName = NukeUI;
-\t\t}};
-\t\t{PD_SENTRY} /* Sentry */ = {{
-\t\t\tisa = XCSwiftPackageProductDependency;
-\t\t\tpackage = BB715EBD2CCAA2AD003B12A0 /* XCRemoteSwiftPackageReference "sentry-cocoa" */;
-\t\t\tproductName = Sentry;
 \t\t}};
 """)
 

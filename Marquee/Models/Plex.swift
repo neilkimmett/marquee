@@ -115,6 +115,22 @@ final class Plex {
             .map { Server(id: $0.clientIdentifier, name: $0.name, accessToken: $0.accessToken, connections: $0.connections ?? []) }
     }
 
+    /// Uses an account token and server handed over by Marquee Hub, instead of linking by code.
+    func adopt(token: String, serverId: String) async throws {
+        if token != self.token {
+            self.token = token
+            server = nil
+        }
+
+        let servers = try await servers()
+
+        guard let match = servers.first(where: { $0.id == serverId }) ?? servers.first else {
+            throw AppError(String(localized: "This Plex account can't see any servers."))
+        }
+
+        choose(match)
+    }
+
     func choose(_ server: Server) {
         self.server = server
         workingURI = nil

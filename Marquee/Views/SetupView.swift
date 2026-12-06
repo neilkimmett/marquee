@@ -1,11 +1,12 @@
 import SwiftUI
-import Sentry
 
 /// The one technical corner of the app: where the servers are, and what quality to ask for.
 struct SetupView: View {
     let isWelcome: Bool
 
     @State private var plexLinking = PlexLinking()
+    @State private var hub = Hub.shared
+    @State private var showsDetails = false
 
     var body: some View {
         NavigationStack {
@@ -16,21 +17,30 @@ struct SetupView: View {
                             Text("Welcome to Marquee")
                                 .font(.title2.weight(.bold))
 
-                            Text("Connect Radarr for movies, Sonarr for TV shows, or both. This only needs doing once.")
+                            Text("Marquee is looking for the Mac with your servers. This only needs doing once.")
                                 .foregroundStyle(.secondary)
                         }
                         .padding(.vertical, 12)
                     }
                 }
 
-                // first, so the servers below can use their Tailscale addresses
+                HubSection(startsAutomatically: isWelcome)
+
+                // before the servers, so they can use their Tailscale addresses
                 if Tailnet.isAvailable {
                     TailscaleSection()
                 }
 
-                ServerSection(type: .radarr)
-                ServerSection(type: .sonarr)
-                PlexSection(linking: plexLinking)
+                // the hub keeps these right, so they stay out of the way unless asked for
+                if hub.pairedHub == nil || showsDetails {
+                    ServerSection(type: .radarr)
+                    ServerSection(type: .sonarr)
+                    PlexSection(linking: plexLinking)
+                } else {
+                    Section {
+                        Button("Show server details") { showsDetails = true }
+                    }
+                }
 
                 if Device.isTV {
                     Section {
@@ -145,29 +155,12 @@ struct ServerSection: View {
         note = nil
         detail = nil
 
-        var instance = saved ?? Instance()
-        instance.type = type
-        instance.label = type.rawValue
-        instance.url = normalized(address)
-        instance.apiKey = key.trimmed()
-
         do {
-            let status = try await dependencies.api.instance.status(instance)
-
-            guard Library.isDemo || status.appName.caseInsensitiveCompare(type.rawValue) == .orderedSame else {
-                throw AppError(String(localized: "That address belongs to \(status.appName), not \(type.rawValue)."))
-            }
-
-            instance.name = status.instanceName
-            instance.version = status.version
-            instance.rootFolders = try await dependencies.api.instance.rootFolders(instance)
-            instance.qualityProfiles = try await dependencies.api.instance.qualityProfiles(instance)
-
-            settings.saveInstance(instance)
+            let instance = try await library.saveServer(type, url: normalized(address), apiKey: key.trimmed())
             address = instance.url
 
             failed = false
-            note = String(localized: "Connected to \(status.instanceName) \(status.version)")
+            note = String(localized: "Connected to \(instance.name ?? type.rawValue) \(instance.version ?? "")")
 
             await library.refresh()
         } catch {

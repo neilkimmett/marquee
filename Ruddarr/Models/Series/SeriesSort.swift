@@ -1,5 +1,7 @@
 import SwiftUI
+#if !MARQUEE
 import Sentry
+#endif
 
 struct SeriesSort: Hashable {
     var isAscending: Bool = false

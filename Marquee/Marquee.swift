@@ -17,9 +17,10 @@ struct Marquee: App {
             await NetworkMonitor.shared.start()
         }
 
-        // rejoin Tailscale before the first refresh can fail without it
+        // rejoin Tailscale before the first refresh can fail without it, and pick up hub changes
         Task {
             await Tailnet.shared.resume()
+            await Hub.shared.sync()
             await Library.shared.refresh()
         }
     }
@@ -35,6 +36,7 @@ struct Marquee: App {
 
             Task {
                 await Tailnet.shared.reconnect()
+                await Hub.shared.sync()
                 await library.refresh()
             }
         }

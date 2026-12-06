@@ -1,7 +1,9 @@
 import Foundation
 import Observation
 import CryptoKit
+#if !MARQUEE
 import Sentry
+#endif
 
 #if canImport(UIKit)
 import UIKit

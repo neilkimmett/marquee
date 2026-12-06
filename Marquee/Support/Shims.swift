@@ -1,6 +1,5 @@
 import os
 import Foundation
-import Sentry
 
 // Marquee compiles Ruddarr's models and networking as-is. The pieces of the iOS app those
 // files reach for, but that have no place on the TV, are replaced here with the smallest
@@ -75,8 +74,12 @@ enum NoInternet {
     static let Description = String(localized: "Please check your internet connection and try again.")
 }
 
-// Marquee never starts Sentry, so nothing is reported to the Ruddarr project.
-// Breadcrumbs are printed in debug builds instead.
+// Marquee leaves Sentry out entirely: the shared Ruddarr files skip `import Sentry` when built
+// with the MARQUEE flag, and their breadcrumbs are printed in debug builds instead.
+
+enum SentryLevel {
+    case debug, info, warning, error, fatal
+}
 
 func leaveBreadcrumb(
     _ level: SentryLevel,

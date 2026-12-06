@@ -54,6 +54,34 @@ final class Library {
         }
     }
 
+    /// Checks a server answers as what it should be, fills in its folders and quality profiles,
+    /// and saves it, replacing any server of the same type.
+    @discardableResult
+    func saveServer(_ type: InstanceType, url: String, alternateURL: String = "", apiKey: String) async throws -> Instance {
+        var instance = AppSettings.shared.instances.first { $0.type == type } ?? Instance()
+        instance.type = type
+        instance.label = type.rawValue
+        instance.url = url
+        instance.alternateURL = alternateURL
+        instance.apiKey = apiKey
+
+        let status = try await dependencies.api.instance.status(instance)
+
+        guard Self.isDemo || status.appName.caseInsensitiveCompare(type.rawValue) == .orderedSame else {
+            throw AppError(String(localized: "That address belongs to \(status.appName), not \(type.rawValue)."))
+        }
+
+        instance.name = status.instanceName
+        instance.version = status.version
+        instance.rootFolders = try await dependencies.api.instance.rootFolders(instance)
+        instance.qualityProfiles = try await dependencies.api.instance.qualityProfiles(instance)
+
+        AppSettings.shared.saveInstance(instance)
+        connect()
+
+        return instance
+    }
+
     func refresh() async {
         connect()
 
