@@ -10,7 +10,7 @@ struct HomeView: View {
     var body: some View {
         NavigationStack(path: $path) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 50) {
+                VStack(alignment: .leading, spacing: sized(tv: 50, phone: 28)) {
                     header
 
                     if !library.hasLoaded {
@@ -22,6 +22,7 @@ struct HomeView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .scrollClipDisabled()
+            .refreshable { await library.refresh() }
             .navigationDestination(for: Route.self) {
                 TitleScreen(route: $0)
             }
@@ -53,11 +54,15 @@ struct HomeView: View {
 
             Spacer()
 
-            Button(action: findSomething) {
-                Label("Find something to watch", systemImage: "magnifyingglass")
+            // the phone's tab bar already has Find a thumb away
+            if Device.isTV {
+                Button(action: findSomething) {
+                    Label("Find something to watch", systemImage: "magnifyingglass")
+                }
             }
         }
-        .focusSection()
+        .phoneMargins()
+        .remoteFocusSection()
     }
 
     var loading: some View {
@@ -75,7 +80,8 @@ struct HomeView: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, 160)
+        .padding(.top, sized(tv: 160, phone: 80))
+        .phoneMargins()
     }
 
     @ViewBuilder
@@ -161,11 +167,11 @@ struct DownloadCard: View {
 
     var body: some View {
         NavigationLink(value: Route.title(title)) {
-            HStack(spacing: 28) {
+            HStack(spacing: sized(tv: 28, phone: 12)) {
                 PosterImage(url: title.poster, name: title.name)
-                    .frame(width: 120, height: 180)
+                    .frame(width: sized(tv: 120, phone: 64), height: sized(tv: 180, phone: 96))
 
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: sized(tv: 12, phone: 6)) {
                     Text(title.name)
                         .font(.headline)
                         .lineLimit(2)
@@ -193,9 +199,9 @@ struct DownloadCard: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(24)
-            .frame(width: 640, height: 228)
+            .padding(sized(tv: 24, phone: 12))
+            .frame(width: sized(tv: 640, phone: 300), height: sized(tv: 228, phone: 120))
         }
-        .buttonStyle(.card)
+        .cardButtonStyle()
     }
 }

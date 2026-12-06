@@ -10,7 +10,9 @@ struct FindView: View {
 
     private let discovery = Discovery.shared
 
-    private let columns = Array(repeating: GridItem(.fixed(PosterCard.width), spacing: 44, alignment: .top), count: 6)
+    private let columns = Device.isTV
+        ? Array(repeating: GridItem(.fixed(PosterCard.width), spacing: 44, alignment: .top), count: 6)
+        : [GridItem(.adaptive(minimum: PosterCard.width), spacing: 12, alignment: .top)]
 
     var body: some View {
         NavigationStack {
@@ -42,7 +44,7 @@ struct FindView: View {
 
     @ViewBuilder
     var suggestions: some View {
-        VStack(alignment: .leading, spacing: 50) {
+        VStack(alignment: .leading, spacing: sized(tv: 50, phone: 28)) {
             if library.hasMovies, !discovery.movies.isEmpty {
                 Shelf(heading: String(localized: "Popular movies")) {
                     ForEach(discovery.movies.map(Suggestion.init)) { PosterCard($0) }
@@ -77,12 +79,13 @@ struct FindView: View {
                 description: Text("Check the spelling, or try fewer words.")
             )
         } else {
-            LazyVGrid(columns: columns, spacing: 50) {
+            LazyVGrid(columns: columns, spacing: sized(tv: 50, phone: 20)) {
                 ForEach(results) { title in
                     PosterCard(title, caption: caption(title), status: library.status(of: title))
                 }
             }
-            .padding(.vertical, 30)
+            .padding(.vertical, sized(tv: 30, phone: 12))
+            .phoneMargins()
         }
     }
 

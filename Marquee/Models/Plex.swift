@@ -260,23 +260,26 @@ final class Plex {
             throw URLError(.badURL)
         }
 
-        return try await send(url, method: .get, token: server.accessToken ?? token, timeout: 6)
+        // through Tailscale too, when it's on, for servers only reachable on the tailnet
+        return try await send(url, method: .get, token: server.accessToken ?? token, timeout: 6, session: API.session)
     }
 
-    private func send<T: Decodable>(_ url: URL, method: Method, token: String?, timeout: TimeInterval) async throws -> T {
+    private func send<T: Decodable>(
+        _ url: URL, method: Method, token: String?, timeout: TimeInterval, session: URLSession = .shared
+    ) async throws -> T {
         var request = URLRequest(url: url, timeoutInterval: timeout)
         request.httpMethod = method.rawValue
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.setValue("Marquee", forHTTPHeaderField: "X-Plex-Product")
-        request.setValue("tvOS", forHTTPHeaderField: "X-Plex-Platform")
-        request.setValue("Apple TV", forHTTPHeaderField: "X-Plex-Device-Name")
+        request.setValue(Device.isTV ? "tvOS" : "iOS", forHTTPHeaderField: "X-Plex-Platform")
+        request.setValue(Device.kind, forHTTPHeaderField: "X-Plex-Device-Name")
         request.setValue(clientId, forHTTPHeaderField: "X-Plex-Client-Identifier")
 
         if let token {
             request.setValue(token, forHTTPHeaderField: "X-Plex-Token")
         }
 
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await session.data(for: request)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 599
 
         guard (200..<300).contains(status) else {

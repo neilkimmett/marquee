@@ -16,6 +16,12 @@ struct Marquee: App {
         Task {
             await NetworkMonitor.shared.start()
         }
+
+        // rejoin Tailscale before the first refresh can fail without it
+        Task {
+            await Tailnet.shared.resume()
+            await Library.shared.refresh()
+        }
     }
 
     var body: some Scene {
@@ -28,6 +34,7 @@ struct Marquee: App {
             guard phase == .active else { return }
 
             Task {
+                await Tailnet.shared.reconnect()
                 await library.refresh()
             }
         }

@@ -23,14 +23,21 @@ struct SetupView: View {
                     }
                 }
 
+                // first, so the servers below can use their Tailscale addresses
+                if Tailnet.isAvailable {
+                    TailscaleSection()
+                }
+
                 ServerSection(type: .radarr)
                 ServerSection(type: .sonarr)
                 PlexSection(linking: plexLinking)
 
-                Section {
-                    Text("Typing is easier from an iPhone: select a field, then tap the keyboard notification on the phone.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                if Device.isTV {
+                    Section {
+                        Text("Typing is easier from an iPhone: select a field, then tap the keyboard notification on the phone.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                 }
             }
             .navigationTitle(isWelcome ? "" : "Setup")
@@ -374,6 +381,43 @@ struct PlexCodeView: View {
     let pin: Plex.Pin
     let cancel: () -> Void
 
+    #if os(iOS)
+        /// On the phone itself: open plex.tv/link in Safari and type the code there.
+        var body: some View {
+            VStack(alignment: .leading, spacing: 16) {
+                Text("Link Plex")
+                    .font(.largeTitle.weight(.bold))
+
+                Text("Open plex.tv/link, sign in, and enter this code:")
+                    .foregroundStyle(.secondary)
+
+                Text(verbatim: pin.code)
+                    .font(.system(size: 56, weight: .heavy, design: .monospaced))
+                    .kerning(10)
+                    .foregroundStyle(.marquee)
+                    .textSelection(.enabled)
+
+                Link(destination: URL(string: "https://plex.tv/link")!) {
+                    Label("Open plex.tv/link", systemImage: "safari")
+                        .frame(maxWidth: .infinity)
+                }
+                .actionButtonStyle()
+
+                Text("Come back here afterwards. This screen closes by itself once it's done.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+
+                Button("Cancel", action: cancel)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 8)
+            }
+            .padding(24)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background {
+                Backdrop(url: nil)
+            }
+        }
+    #else
     var body: some View {
         HStack(spacing: 120) {
             VStack(alignment: .leading, spacing: 20) {
@@ -419,5 +463,5 @@ struct PlexCodeView: View {
             Backdrop(url: nil)
         }
     }
-
+    #endif
 }

@@ -59,44 +59,92 @@ struct TitleDetail: View {
     }
 
     var body: some View {
-        HStack(alignment: .center, spacing: 90) {
-            VStack(alignment: .leading, spacing: 30) {
-                Text(title.name)
-                    .font(.system(size: 76, weight: .bold))
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.6)
-
-                Text(title.facts.joined(separator: " · "))
-                    .font(.headline)
-                    .foregroundStyle(.secondary)
-
-                if status != .available {
-                    standing
-                }
-
-                actions
-                    .focusSection()
-
-                if let overview = title.overview {
-                    Text(overview)
-                        .font(.body)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(5)
-                }
+        layout
+            .background {
+                Backdrop(url: title.backdrop)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .task(id: status.isWatchable) {
+                await findInPlex()
+            }
+    }
 
-            PosterImage(url: title.poster, name: title.name)
-                .frame(width: 400, height: 600)
-                .shadow(color: .black.opacity(0.5), radius: 30, y: 16)
+    #if os(tvOS)
+        /// Read from across the room: big name on the left, poster on the right.
+        var layout: some View {
+            HStack(alignment: .center, spacing: 90) {
+                VStack(alignment: .leading, spacing: 30) {
+                    Text(title.name)
+                        .font(.system(size: 76, weight: .bold))
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.6)
+
+                    facts
+
+                    if status != .available {
+                        standing
+                    }
+
+                    actions
+                        .focusSection()
+
+                    if let overview = title.overview {
+                        Text(overview)
+                            .font(.body)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(5)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                PosterImage(url: title.poster, name: title.name)
+                    .frame(width: 400, height: 600)
+                    .shadow(color: .black.opacity(0.5), radius: 30, y: 16)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background {
-            Backdrop(url: title.backdrop)
+    #else
+        /// Held in a hand: poster and name up top, the buttons under a thumb.
+        var layout: some View {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    HStack(alignment: .bottom, spacing: 16) {
+                        PosterImage(url: title.poster, name: title.name)
+                            .frame(width: 120, height: 180)
+                            .shadow(color: .black.opacity(0.5), radius: 12, y: 6)
+
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(title.name)
+                                .font(.title.weight(.bold))
+                                .lineLimit(3)
+                                .minimumScaleFactor(0.7)
+
+                            facts
+                        }
+                    }
+
+                    if status != .available {
+                        standing
+                    }
+
+                    actions
+
+                    if let overview = title.overview {
+                        Text(overview)
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding()
+            }
+            .navigationBarTitleDisplayMode(.inline)
         }
-        .task(id: status.isWatchable) {
-            await findInPlex()
-        }
+    #endif
+
+    var facts: some View {
+        Text(title.facts.joined(separator: " · "))
+            .font(sized(tv: .headline, phone: .subheadline))
+            .foregroundStyle(.secondary)
     }
 
     var standing: some View {
@@ -108,7 +156,7 @@ struct TitleDetail: View {
             if case .downloading(let progress, _) = status {
                 ProgressView(value: progress)
                     .tint(.marquee)
-                    .frame(width: 560)
+                    .frame(maxWidth: sized(tv: 560, phone: .infinity))
             }
 
             Text(status.detail)
@@ -120,7 +168,11 @@ struct TitleDetail: View {
 
     @ViewBuilder
     var actions: some View {
-        HStack(spacing: 30) {
+        let stack = Device.isTV
+            ? AnyLayout(HStackLayout(spacing: 30))
+            : AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+
+        stack {
             switch status {
             case .available:
                 if title.isMovie {
@@ -135,6 +187,7 @@ struct TitleDetail: View {
                 } label: {
                     working(Label("Watch in Plex", systemImage: "play.fill"))
                 }
+                .actionButtonStyle()
                 .disabled(isWorking)
             case .looking:
                 Button {
@@ -142,6 +195,7 @@ struct TitleDetail: View {
                 } label: {
                     working(Label("Look again now", systemImage: "arrow.clockwise"))
                 }
+                .actionButtonStyle()
                 .disabled(isWorking)
             case .queued, .downloading, .finishing, .stuck, .comingSoon:
                 EmptyView()
@@ -177,16 +231,21 @@ struct TitleDetail: View {
         } label: {
             working(Label(label, systemImage: symbol))
         }
+        .actionButtonStyle()
         .disabled(isWorking)
     }
 
     @ViewBuilder
     func working(_ label: some View) -> some View {
-        if isWorking {
-            ProgressView()
-        } else {
-            label
+        Group {
+            if isWorking {
+                ProgressView()
+            } else {
+                label
+            }
         }
+        // full width buttons on the phone
+        .frame(maxWidth: sized(tv: nil, phone: .infinity))
     }
 
     func act(_ action: @escaping () async throws -> Void) {
@@ -235,7 +294,7 @@ struct TitleDetail: View {
 
             openURL(target) { accepted in
                 if !accepted {
-                    problem = (String(localized: "Plex didn't open. Is it installed on this Apple TV?"), target.absoluteString)
+                    problem = (String(localized: "Plex didn't open. Is it installed on this \(Device.kind)?"), target.absoluteString)
                 }
             }
         }

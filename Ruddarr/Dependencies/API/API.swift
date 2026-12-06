@@ -1,4 +1,5 @@
 import Sentry
+import Synchronization
 
 struct API: Sendable {
     var radarr: RadarrAPI
@@ -85,7 +86,7 @@ extension API {
         timeout: RequestTimeout = .default,
         decoder: JSONDecoder = .init(),
         encoder: JSONEncoder = .init(),
-        session: URLSession = .shared,
+        session: URLSession = API.session,
         allowFailover: Bool = true
     ) async throws -> Response {
         let metrics = RequestMetricsCollector()
@@ -136,7 +137,7 @@ extension API {
         timeout: RequestTimeout = .default,
         decoder: JSONDecoder = .init(),
         encoder: JSONEncoder = .init(),
-        session: URLSession = .shared,
+        session: URLSession = API.session,
         allowFailover: Bool = true
     ) async throws -> Response {
         encoder.dateEncodingStrategy = .iso8601
@@ -286,7 +287,7 @@ extension API {
         timeout: RequestTimeout = .default,
         decoder: JSONDecoder = .init(),
         encoder: JSONEncoder = .init(),
-        session: URLSession = .shared,
+        session: URLSession = API.session,
         allowFailover: Bool = true
     ) async throws -> Response {
         try await request(
@@ -304,7 +305,7 @@ extension API {
         timeout: InstanceTimeout,
         decoder: JSONDecoder = .init(),
         encoder: JSONEncoder = .init(),
-        session: URLSession = .shared
+        session: URLSession = API.session
     ) async throws -> Response {
         try await request(
             method: method, url: url, headers: headers, body: body, instance: instance,
@@ -320,7 +321,7 @@ extension API {
         timeout: InstanceTimeout,
         decoder: JSONDecoder = .init(),
         encoder: JSONEncoder = .init(),
-        session: URLSession = .shared
+        session: URLSession = API.session
     ) async throws -> Response {
         try await request(
             method: method, url: url, headers: headers, instance: instance,
@@ -369,4 +370,15 @@ enum HTTPMethod: String {
     case put
     case delete
     case post
+}
+
+extension API {
+    private static let sessionOverride = Mutex<URLSession?>(nil)
+
+    /// The session requests go through unless one is passed in. Marquee swaps in one that
+    /// routes over its embedded Tailscale node.
+    static var session: URLSession {
+        get { sessionOverride.withLock { $0 } ?? .shared }
+        set { sessionOverride.withLock { $0 = newValue } }
+    }
 }

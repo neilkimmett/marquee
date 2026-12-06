@@ -1,0 +1,105 @@
+Dependencies/API/API+Error.swift
+Dependencies/API/API+Live.swift
+Dependencies/API/API+Mock.swift
+Dependencies/API/API.swift
+Dependencies/Store.swift
+Models/Calendar.swift
+Models/CustomFilter.swift
+Models/History.swift
+Models/Instances/Instance.swift
+Models/Instances/InstanceCommand.swift
+Models/Instances/InstanceNotification.swift
+Models/Instances/RadarrInstance.swift
+Models/Instances/SonarrInstance.swift
+Models/Media.swift
+Models/MediaFile.swift
+Models/MediaHistory.swift
+Models/MediaQuality.swift
+Models/Movies/Movie+CustomFilter.swift
+Models/Movies/Movie.swift
+Models/Movies/MovieDefaults.swift
+Models/Movies/MovieLookup.swift
+Models/Movies/MovieMetadata.swift
+Models/Movies/MovieReleaseSort.swift
+Models/Movies/MovieReleases.swift
+Models/Movies/MovieSort.swift
+Models/Movies/Movies.swift
+Models/Queue/ImportableFile.swift
+Models/Queue/Queue.swift
+Models/Queue/QueueItem.swift
+Models/Series/Episode.swift
+Models/Series/Season.swift
+Models/Series/Series+CustomFilter.swift
+Models/Series/Series.swift
+Models/Series/SeriesDefaults.swift
+Models/Series/SeriesEpisodes.swift
+Models/Series/SeriesFiles.swift
+Models/Series/SeriesLookup.swift
+Models/Series/SeriesModel.swift
+Models/Series/SeriesRelease.swift
+Models/Series/SeriesReleaseFlags.swift
+Models/Series/SeriesReleaseSort.swift
+Models/Series/SeriesReleases.swift
+Models/Series/SeriesSort.swift
+Preview Content/Preview Assets.xcassets/Contents.json
+Preview Content/calendar-episodes.json
+Preview Content/calendar-movies.json
+Preview Content/custom-filters.json
+Preview Content/disk-space.json
+Preview Content/movie-extra-files.json
+Preview Content/movie-files.json
+Preview Content/movie-history.json
+Preview Content/movie-lookup.json
+Preview Content/movie-queue.json
+Preview Content/movie-releases.json
+Preview Content/movies.json
+Preview Content/notifications.json
+Preview Content/popular-movies.json
+Preview Content/popular-series.json
+Preview Content/quality-profiles.json
+Preview Content/radarr-history.json
+Preview Content/radarr-manual-import.json
+Preview Content/root-folders.json
+Preview Content/series-episode-history.json
+Preview Content/series-episodes.json
+Preview Content/series-lookup.json
+Preview Content/series-queue.json
+Preview Content/series-releases.json
+Preview Content/series.json
+Preview Content/sonarr-history.json
+Preview Content/sonarr-manual-import.json
+Preview Content/system-status.json
+Preview Content/tags.json
+Utilities/Changelog.swift
+Utilities/Decoders.swift
+Utilities/Environment.swift
+Utilities/Error.swift
+Utilities/Events.swift
+Utilities/Extensions.swift
+Utilities/FoldedText.swift
+Utilities/Formatters.swift
+Utilities/Helpers.swift
+Utilities/InstanceSeeder.swift
+Utilities/Languages.swift
+Utilities/Links.swift
+Utilities/Networking.swift
+Utilities/Placeholder.swift
+Utilities/Platform.swift
+Utilities/Privacy.swift
+Utilities/RawRepresentable.swift
+Utilities/RequestDiagnostics.swift
+Utilities/Reviews.swift
+Utilities/SearchRequest.swift
+Services/AppSettings.swift
+Services/Images.swift
+Services/InstanceResolver.swift
+Services/InstancesStore.swift
+Services/NetworkInterfaces.swift
+Services/NetworkMonitor.swift
+Services/NetworkSnapshot.swift
+Services/ResolverRouting.swift
+Services/RouteTable.swift
+Services/Migrations.swift
+Services/Lifecycle.swift
+Utilities/NetworkReport.swift
+Services/Discovery.swift

@@ -23,7 +23,7 @@ struct PosterImage: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .clipShape(.rect(cornerRadius: 16))
+        .clipShape(.rect(cornerRadius: sized(tv: 16, phone: 8)))
     }
 
     var placeholder: some View {
@@ -79,7 +79,7 @@ struct Backdrop: View {
 }
 
 struct PosterCard: View {
-    static let width: CGFloat = 250
+    static let width: CGFloat = sized(tv: 250, phone: 110)
 
     let route: Route
     let name: String
@@ -103,24 +103,26 @@ struct PosterCard: View {
 
     var body: some View {
         NavigationLink(value: route) {
-            PosterImage(url: poster, name: name)
-                .frame(width: Self.width, height: Self.width * 1.5)
-                .overlay(alignment: .topTrailing) { badge }
-                .hoverEffect(.highlight)
+            VStack(alignment: .leading, spacing: sized(tv: 20, phone: 6)) {
+                PosterImage(url: poster, name: name)
+                    .frame(width: Self.width, height: Self.width * 1.5)
+                    .overlay(alignment: .topTrailing) { badge }
+                    .hoverEffect(.highlight)
 
-            VStack(alignment: .leading, spacing: 4) {
-                Text(name)
-                    .font(.callout.weight(.medium))
-                    .lineLimit(1)
+                VStack(alignment: .leading, spacing: sized(tv: 4, phone: 1)) {
+                    Text(name)
+                        .font(sized(tv: Font.callout, phone: .footnote).weight(.medium))
+                        .lineLimit(1)
 
-                Text(caption ?? " ")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                    Text(caption ?? " ")
+                        .font(sized(tv: .caption, phone: .caption2))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+                .frame(width: Self.width, alignment: .leading)
             }
-            .frame(width: Self.width, alignment: .leading)
         }
-        .buttonStyle(.borderless)
+        .posterButtonStyle()
     }
 
     @ViewBuilder
@@ -129,10 +131,10 @@ struct PosterCard: View {
             Image(systemName: status.badge)
                 .font(.caption.weight(.heavy))
                 .foregroundStyle(.black)
-                .frame(width: 44, height: 44)
+                .frame(width: sized(tv: 44, phone: 26), height: sized(tv: 44, phone: 26))
                 .background(status.tint, in: .circle)
                 .shadow(color: .black.opacity(0.4), radius: 6)
-                .padding(12)
+                .padding(sized(tv: 12, phone: 6))
         }
     }
 }
@@ -143,18 +145,21 @@ struct Shelf<Content: View>: View {
     @ViewBuilder var content: Content
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 24) {
+        VStack(alignment: .leading, spacing: sized(tv: 24, phone: 10)) {
             Text(heading)
                 .font(.title3.weight(.semibold))
+                .phoneMargins()
 
             ScrollView(.horizontal) {
-                LazyHStack(alignment: .top, spacing: 44) {
+                LazyHStack(alignment: .top, spacing: sized(tv: 44, phone: 12)) {
                     content
                 }
-                .padding(.vertical, 30)
+                .padding(.vertical, sized(tv: 30, phone: 0))
             }
             .scrollClipDisabled()
+            .scrollIndicators(.hidden)
+            .contentMargins(.horizontal, sized(tv: 0, phone: 16), for: .scrollContent)
         }
-        .focusSection()
+        .remoteFocusSection()
     }
 }
