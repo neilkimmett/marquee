@@ -9,8 +9,7 @@ Ruddarr is a beautifully designed, open source, companion app for Radarr and Son
 
 This fork adds **Marquee**, an Apple TV and iPhone app for the person in the house who just wants to watch something. It reuses Ruddarr's models and networking, and hides everything technical:
 
-- **Home** shows what's downloading, what just became ready, and what's coming soon, in plain language.
-- **Find** searches movies and TV shows together, and suggests popular titles. One press on "Get it" asks Radarr or Sonarr for it.
+- **Home** is the one screen: a search box for movies and TV shows together, what's downloading and coming soon in plain language, and popular titles to ask for. One press on "Get it" asks Radarr or Sonarr for it.
 - **Setup** is the only technical screen: server address, API key, and the quality and folder to use for requests. It also links Plex with a plex.tv/link code, so "Watch in Plex" opens the movie or show itself.
 - When something goes wrong, the friendly message comes with a small grey technical line (the Radarr/Sonarr status message or HTTP error) for whoever looks after the server.
 

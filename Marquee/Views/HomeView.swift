@@ -1,34 +1,58 @@
 import SwiftUI
 
+/// The one screen: what's on its way, plus search and ideas for what to ask for next.
 struct HomeView: View {
     @Environment(Library.self) private var library
 
-    var findSomething: () -> Void
-
     @State private var path: [Route] = []
+
+    @State private var query = DebugLaunch.query
+    @State private var results: [Title] = []
+    @State private var searched = ""
+    @State private var failure: String?
+
+    private let discovery = Discovery.shared
+
+    private let columns = Device.isTV
+        ? Array(repeating: GridItem(.fixed(PosterCard.width), spacing: 44, alignment: .top), count: 6)
+        : [GridItem(.adaptive(minimum: PosterCard.width), spacing: 12, alignment: .top)]
 
     var body: some View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: sized(tv: 50, phone: 28)) {
-                    header
+                    if needle.isEmpty {
+                        header
 
-                    if !library.hasLoaded {
-                        loading
+                        if !library.hasLoaded {
+                            loading
+                        } else {
+                            shelves
+                        }
+
+                        suggestions
                     } else {
-                        shelves
+                        matches
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .scrollClipDisabled()
             .refreshable { await library.refresh() }
+            .searchable(text: $query, prompt: Text("Find a movie or TV show"))
             .navigationDestination(for: Route.self) {
                 TitleScreen(route: $0)
             }
         }
         .task {
             await keepFresh()
+        }
+        .task(id: needle) {
+            await search()
+        }
+        .task {
+            await discovery.fetch(.movies)
+            await discovery.fetch(.series)
         }
         .onChange(of: library.hasLoaded) {
             guard let name = DebugLaunch.title, path.isEmpty else { return }
@@ -42,27 +66,15 @@ struct HomeView: View {
     }
 
     var header: some View {
-        HStack(alignment: .center, spacing: 40) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(greeting)
-                    .font(.largeTitle.weight(.bold))
+        VStack(alignment: .leading, spacing: 8) {
+            Text(greeting)
+                .font(.largeTitle.weight(.bold))
 
-                Text(summary)
-                    .font(.headline)
-                    .foregroundStyle(.secondary)
-            }
-
-            Spacer()
-
-            // the phone's tab bar already has Find a thumb away
-            if Device.isTV {
-                Button(action: findSomething) {
-                    Label("Find something to watch", systemImage: "magnifyingglass")
-                }
-            }
+            Text(summary)
+                .font(.headline)
+                .foregroundStyle(.secondary)
         }
         .phoneMargins()
-        .remoteFocusSection()
     }
 
     var loading: some View {
@@ -80,26 +92,19 @@ struct HomeView: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, sized(tv: 160, phone: 80))
+        .padding(.vertical, sized(tv: 80, phone: 40))
         .phoneMargins()
     }
 
     @ViewBuilder
     var shelves: some View {
         let onItsWay = library.onItsWay
-        let ready = library.freshlyReady
         let soon = library.comingSoon
         let looking = library.stillLooking
 
         if !onItsWay.isEmpty {
             Shelf(heading: String(localized: "On its way")) {
                 ForEach(onItsWay) { DownloadCard(title: $0, status: library.status(of: $0)) }
-            }
-        }
-
-        if !ready.isEmpty {
-            Shelf(heading: String(localized: "Ready to watch")) {
-                ForEach(ready) { card($0) }
             }
         }
 
@@ -114,15 +119,94 @@ struct HomeView: View {
                 ForEach(looking) { card($0) }
             }
         }
+    }
 
-        if onItsWay.isEmpty, ready.isEmpty, soon.isEmpty, looking.isEmpty {
-            ContentUnavailableView(
-                "Nothing on the way",
-                systemImage: "popcorn",
-                description: Text("Ask for a movie or a show and it will turn up here.")
-            )
-            .padding(.top, 80)
+    /// Ideas for what to ask for next.
+    @ViewBuilder
+    var suggestions: some View {
+        if library.hasMovies, !discovery.movies.isEmpty {
+            Shelf(heading: String(localized: "Popular movies")) {
+                ForEach(discovery.movies.map(Suggestion.init)) { PosterCard($0) }
+            }
         }
+
+        if library.hasSeries, !discovery.series.isEmpty {
+            Shelf(heading: String(localized: "Popular TV shows")) {
+                ForEach(discovery.series.map(Suggestion.init)) { PosterCard($0) }
+            }
+        }
+    }
+
+    @ViewBuilder
+    var matches: some View {
+        if let failure {
+            ContentUnavailableView {
+                Label("Search isn't working right now", systemImage: "wifi.exclamationmark")
+            } description: {
+                Text("Try again in a moment.")
+                TechnicalDetail(failure)
+            }
+        } else if searched != needle {
+            ProgressView()
+                .frame(maxWidth: .infinity)
+                .padding(.top, sized(tv: 120, phone: 60))
+        } else if results.isEmpty {
+            ContentUnavailableView(
+                "Nothing called \u{201C}\(needle)\u{201D}",
+                systemImage: "magnifyingglass",
+                description: Text("Check the spelling, or try fewer words.")
+            )
+        } else {
+            LazyVGrid(columns: columns, spacing: sized(tv: 50, phone: 20)) {
+                ForEach(results) { title in
+                    PosterCard(title, caption: caption(title), status: library.status(of: title))
+                }
+            }
+            .padding(.vertical, sized(tv: 30, phone: 12))
+            .phoneMargins()
+        }
+    }
+
+    var needle: String {
+        query.trimmed()
+    }
+
+    func caption(_ title: Title) -> String {
+        let status = library.status(of: title)
+
+        if status != .available { return status.caption }
+
+        return title.year > 0 ? "\(title.kind) · \(String(title.year))" : title.kind
+    }
+
+    func search() async {
+        let needle = needle
+
+        guard !needle.isEmpty else {
+            results = []
+            searched = ""
+            failure = nil
+            return
+        }
+
+        // wait for a pause in typing
+        try? await Task.sleep(for: .milliseconds(600))
+        guard !Task.isCancelled else { return }
+
+        do {
+            let found = try await library.search(needle)
+            guard !Task.isCancelled else { return }
+
+            results = found
+            failure = nil
+        } catch is CancellationError {
+            return
+        } catch {
+            results = []
+            failure = technicalDetail(error)
+        }
+
+        searched = needle
     }
 
     func card(_ title: Title) -> some View {

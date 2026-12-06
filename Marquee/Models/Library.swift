@@ -201,23 +201,6 @@ extension Library {
             + sonarr.series.items.filter { seriesIds.contains($0.id) }.map { .series($0) }
     }
 
-    /// Finished arriving in the last few weeks, newest first.
-    var freshlyReady: [Title] {
-        let cutoff = Date.now.addingTimeInterval(-21 * 86_400)
-
-        let movies: [(Date, Title)] = radarr.movies.items.compactMap {
-            guard let date = $0.movieFile?.dateAdded, date > cutoff else { return nil }
-            return (date, .movie($0))
-        }
-
-        let series: [(Date, Title)] = sonarr.series.items.compactMap {
-            guard $0.episodeFileCount > 0, let date = $0.previousAiring, date > cutoff else { return nil }
-            return (date, .series($0))
-        }
-
-        return shelf((movies + series).sorted { $0.0 > $1.0 }.map(\.1)) { $0.isWatchable }
-    }
-
     /// Asked for, not released yet. Soonest first, unknown dates last.
     var comingSoon: [Title] {
         let waiting: [(Date, Title)] = titles.compactMap {

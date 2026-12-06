@@ -2,7 +2,6 @@ import SwiftUI
 
 enum AppTab: Hashable {
     case home
-    case find
     case setup
 }
 
@@ -13,14 +12,10 @@ enum Route: Hashable {
 }
 
 /// Launch arguments that jump straight to a screen, for checking layouts in the simulator:
-/// `-screen find -query dune`, `-screen setup -plexLink 1`, `-title "Jury Duty"`.
+/// `-query dune`, `-screen setup -plexLink 1`, `-title "Jury Duty"`.
 enum DebugLaunch {
     static var tab: AppTab {
-        switch string("screen") {
-        case "find": .find
-        case "setup": .setup
-        default: .home
-        }
+        string("screen") == "setup" ? .setup : .home
     }
 
     static var query: String { string("query") ?? "" }
@@ -59,11 +54,7 @@ struct RootView: View {
     var tabs: some View {
         TabView(selection: $tab) {
             Tab("Home", systemImage: "house.fill", value: AppTab.home) {
-                HomeView { tab = .find }
-            }
-
-            Tab("Find", systemImage: "magnifyingglass", value: AppTab.find, role: .search) {
-                FindView()
+                HomeView()
             }
 
             Tab("Setup", systemImage: "gearshape.fill", value: AppTab.setup) {
